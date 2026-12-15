@@ -82,6 +82,35 @@
   #t-nitro { right: 14px; bottom: 178px; width: 58px; height: 58px; }
   #t-hand { left: 14px; bottom: 178px; width: 58px; height: 58px; }
   #t-swap { left: 50%; transform: translateX(-50%); bottom: 178px; width: auto; height: 46px; border-radius: 23px; padding: 0 18px; }
+  #touch { --bscale: 1; --bopacity: .9; }
+  .tbtn { width: calc(68px * var(--bscale)); height: calc(68px * var(--bscale)); opacity: var(--bopacity); }
+  #t-nitro, #t-hand { width: calc(58px * var(--bscale)); height: calc(58px * var(--bscale)); }
+  #t-reverse { right: 14px; bottom: 178px; width: calc(76px * var(--bscale)); height: calc(58px * var(--bscale)); border-radius: 18px; background: rgba(255,209,102,.72); color: #14213d; font-size: 15px; }
+  #t-nitro { right: 106px; }
+  #wheel { position: absolute; left: 12px; bottom: 72px; width: calc(154px * var(--bscale)); height: calc(154px * var(--bscale)); border-radius: 50%; pointer-events: auto; touch-action: none; opacity: var(--bopacity); background: radial-gradient(circle, rgba(20,28,52,.35) 0 34%, rgba(20,28,52,.72) 35% 100%); border: 10px solid rgba(24,30,48,.88); box-shadow: inset 0 0 0 3px rgba(255,255,255,.45), 0 10px 26px rgba(0,0,0,.45); }
+  #wheelrim { position: absolute; inset: 0; border-radius: 50%; }
+  #wheelrim::before, #wheelrim::after { content: ''; position: absolute; background: rgba(230,238,255,.9); border-radius: 6px; }
+  #wheelrim::before { left: 7%; right: 7%; top: 47%; height: 7%; }
+  #wheelrim::after { left: 47%; top: 50%; width: 7%; height: 43%; }
+  #wheelhub { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 34%; height: 34%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe29a, #c75146); color: #14213d; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; letter-spacing: 1px; text-align: center; }
+  #wheeltop { position: absolute; left: 50%; top: 2%; transform: translateX(-50%); width: 12%; height: 7%; border-radius: 5px; background: #ffd166; }
+  #gear { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(34px, env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: center; background: rgba(10,16,38,.88); border: 2px solid rgba(255,255,255,.45); border-radius: 16px; padding: 5px 14px; font-weight: 900; box-shadow: 0 8px 22px rgba(0,0,0,.4); }
+  #gear .g { font-size: 24px; color: rgba(255,255,255,.35); }
+  #gear .g.on { color: #8be9c9; text-shadow: 0 0 12px rgba(139,233,201,.8); }
+  #gear .g.on.rev { color: #ffd166; text-shadow: 0 0 12px rgba(255,209,102,.9); }
+  #gear .spd { font-size: 15px; color: #fff; min-width: 74px; text-align: right; }
+  #controlhint { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 12; width: min(560px,94vw); background: linear-gradient(165deg,#1d2b52,#101a34); border: 3px solid #ffd166; border-radius: 22px; padding: 20px; text-align: center; box-shadow: 0 22px 60px rgba(0,0,0,.65); }
+  .hintgrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(92px,1fr)); gap: 10px; margin: 14px 0; }
+  .hintcell { background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.25); border-radius: 14px; padding: 12px 6px; font-weight: 800; font-size: 13px; }
+  .hintcell .ic { display: block; font-size: 30px; margin-bottom: 5px; }
+  .hintcell small { display: block; color: #c9d6f5; margin-top: 3px; font-size: 11px; }
+  body.layout-left #t-left { left: auto; right: 98px; } body.layout-left #t-right { left: auto; right: 14px; }
+  body.layout-left #wheel { left: auto; right: 12px; }
+  body.layout-left #t-hand { left: auto; right: 14px; }
+  body.layout-left #t-gas { right: auto; left: 14px; } body.layout-left #t-brake { right: auto; left: 98px; }
+  body.layout-left #t-reverse { right: auto; left: 14px; } body.layout-left #t-nitro { right: auto; left: 106px; }
+  @media (max-width: 640px) { #gear { bottom: 256px; padding: 3px 10px; } #gear .g { font-size: 19px; } #wheel { bottom: 84px; } }
+  @media (max-height: 500px) { #t-reverse { bottom: 96px; } #wheel { bottom: 12px; width: 118px; height: 118px; } #gear { bottom: 14px; } }
   /* Screens */
   .screen { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 14px; background: radial-gradient(ellipse at 50% 30%, rgba(255,140,90,.28), rgba(10,16,38,.72) 70%); overflow-y: auto; }
   .panel { background: linear-gradient(165deg, #1d2b52, #121c38); border: 3px solid #ffd166; border-radius: 22px; padding: 22px; width: min(640px, 96vw); max-height: calc(100dvh - 28px); margin: auto; overflow-y: auto; box-shadow: 0 18px 50px rgba(0,0,0,.55); text-align: center; }
@@ -185,6 +214,19 @@
   <div id="nitrowrap"><div id="nitrobar"></div></div>
   <canvas id="minimap" width="264" height="264"></canvas>
   <div id="prompt" class="hidden"></div>
+  <div id="gear" title="Gear and speed"><span class="g" id="gear-d">D</span><span class="g" id="gear-n">N</span><span class="g" id="gear-r">R</span><span class="spd" id="gearspeed">0 km/h</span></div>
+</div>
+<div id="controlhint" class="hidden">
+  <h2>Your controls</h2>
+  <div class="hintgrid">
+    <div class="hintcell"><span class="ic">&#9711;</span>STEERING<small>Wheel, arrows or A and D. Change style in Settings</small></div>
+    <div class="hintcell"><span class="ic">&#9650;</span>ACCELERATE<small>GAS button or W</small></div>
+    <div class="hintcell"><span class="ic">&#9660;</span>BRAKE<small>BRAKE button or S</small></div>
+    <div class="hintcell"><span class="ic">R</span>REVERSE<small>REVERSE button or X key</small></div>
+    <div class="hintcell"><span class="ic">&#8635;</span>DRIFT<small>DRIFT button or Space</small></div>
+  </div>
+  <p class="tagline" style="font-size:14px">The D N R gear light at the bottom shows your gear and speed.</p>
+  <button class="bigbtn" id="hint-ok">GOT IT, DRIVE</button>
 </div>
 
 <div id="touch" class="hidden">
@@ -194,6 +236,8 @@
   <button class="tbtn" id="t-gas">GAS</button>
   <button class="tbtn" id="t-brake">BRAKE</button>
   <button class="tbtn" id="t-nitro">NITRO</button>
+  <button class="tbtn" id="t-reverse">REVERSE</button>
+  <div id="wheel" class="hidden" role="slider" aria-label="Steering wheel" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><div id="wheelrim"><div id="wheeltop"></div></div><div id="wheelhub">STEER</div></div>
   <button class="tbtn hidden" id="t-swap">SWAP CAR</button>
 </div>
 
@@ -1067,6 +1111,46 @@ function gamepadInput(pad) {
   out.down = btn(13);
   return out;
 }
+/* Round 7 controls: steering styles, gear logic, layout. Exact rules:
+   wheel angle clamps at 120 degrees for full lock, sensitivity 0.5 to
+   1.6, auto-centre strength 0 to 1, button scale 0.8 to 1.3, touch
+   opacity 0.35 to 1. Gear R below minus 8 speed or while reverse is
+   held at a standstill, D above 8, otherwise N. */
+const CONTROLS = { styles: ['buttons', 'wheel', 'drag'], wheelMaxDeg: 120,
+  sensitivityMin: 0.5, sensitivityMax: 1.6, buttonScaleMin: 0.8, buttonScaleMax: 1.3,
+  opacityMin: 0.35, opacityMax: 1, reverseTopSpeed: 125 };
+function validSteeringStyle(v, legacyTouchScheme) {
+  if (CONTROLS.styles.includes(v)) return v;
+  return legacyTouchScheme === 'drag' ? 'drag' : 'buttons';
+}
+function clampControl(v, lo, hi, fb) {
+  return (typeof v === 'number' && isFinite(v)) ? Math.max(lo, Math.min(hi, v)) : fb;
+}
+function applySteeringSettings(raw, settings) {
+  const s = settings || {};
+  const sens = clampControl(s.steeringSensitivity, CONTROLS.sensitivityMin, CONTROLS.sensitivityMax, 1);
+  const v = (raw || 0) * sens * (s.invertSteering ? -1 : 1);
+  return Math.max(-1, Math.min(1, v));
+}
+function wheelSteerFromDegrees(deg) {
+  return Math.max(-1, Math.min(1, (deg || 0) / CONTROLS.wheelMaxDeg));
+}
+function autoCentreStep(current, target, dt, strength) {
+  const st = clampControl(strength, 0, 1, 0.6);
+  const rate = target === 0 ? 2 + st * 9 : 14;
+  const k = Math.min(1, Math.max(0, dt || 0) * rate);
+  return current + (target - current) * k;
+}
+function gearForSpeed(fSpeed, reverseHeld) {
+  if (fSpeed < -8 || (reverseHeld && fSpeed <= 8)) return 'R';
+  if (fSpeed > 8) return 'D';
+  return 'N';
+}
+function reverseLightsOn(gear) { return gear === 'R'; }
+function brakeLightsOn(brakeHeld, gear) { return !!brakeHeld && gear !== 'R'; }
+function layoutClassFor(settings) {
+  return settings && settings.touchLayout === 'left' ? 'layout-left' : '';
+}
 function markerPalette(colourblind) {
   if (colourblind) return {
     star: '#ffffff', starOff: 'rgba(255,255,255,.30)', heat: '#ffffff',
@@ -1228,8 +1312,8 @@ function defaultSave() {
     tunnel: { pass: false }, dragBest: {}, hill: { bestSeconds: 0, medal: 0 },
     cabs: { drivers: [], hq: 1 },
     daily: { streak: 0, lastClaimed: null, loginClaimed: null },
-    settings: { music: 0.6, sfx: 0.8, reducedMotion: false, steeringAssist: true, touchScheme: 'buttons', pointerSteer: false, ghost: true, radio: 'chill', gamepad: true, colourblind: false },
-    tutorialSeen: false
+    settings: { music: 0.6, sfx: 0.8, reducedMotion: false, steeringAssist: true, touchScheme: 'buttons', steeringStyle: 'buttons', steeringSensitivity: 1, autoCentre: 0.6, invertSteering: false, touchLayout: 'right', buttonScale: 1, touchOpacity: 0.9, reverseBeep: true, pointerSteer: false, ghost: true, radio: 'chill', gamepad: true, colourblind: false },
+    tutorialSeen: false, controlsHintSeen: false
   };
 }
 function validateSave(raw) {
@@ -1279,6 +1363,15 @@ function validateSave(raw) {
     d.settings.reducedMotion = !!s.reducedMotion;
     d.settings.steeringAssist = s.steeringAssist !== false;
     d.settings.touchScheme = s.touchScheme === 'drag' ? 'drag' : 'buttons';
+    d.settings.steeringStyle = validSteeringStyle(s.steeringStyle, s.touchScheme);
+    d.settings.touchScheme = d.settings.steeringStyle === 'drag' ? 'drag' : 'buttons';
+    d.settings.steeringSensitivity = clampControl(s.steeringSensitivity, CONTROLS.sensitivityMin, CONTROLS.sensitivityMax, 1);
+    d.settings.autoCentre = clampControl(s.autoCentre, 0, 1, 0.6);
+    d.settings.invertSteering = !!s.invertSteering;
+    d.settings.touchLayout = s.touchLayout === 'left' ? 'left' : 'right';
+    d.settings.buttonScale = clampControl(s.buttonScale, CONTROLS.buttonScaleMin, CONTROLS.buttonScaleMax, 1);
+    d.settings.touchOpacity = clampControl(s.touchOpacity, CONTROLS.opacityMin, CONTROLS.opacityMax, 0.9);
+    d.settings.reverseBeep = s.reverseBeep !== false;
     d.settings.pointerSteer = !!s.pointerSteer;
     d.settings.ghost = s.ghost !== false;
     d.settings.radio = stationById(s.radio).id;
@@ -1412,10 +1505,11 @@ function validateSave(raw) {
     d.cabs.hq = Math.min(2, Math.max(1, Math.floor(num(raw.cabs.hq, 1))));
   }
   d.tutorialSeen = !!raw.tutorialSeen;
+  d.controlsHintSeen = !!raw.controlsHintSeen;
   return d;
 }
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { CONFIG, CARS, UPGRADES, PAINTS, JOB_TYPES, ACHIEVEMENTS, COMBO, RAMPS, EVENTS, EVENT_FIRST_DELAY, EVENT_GAP, RIVAL, COLLECTIBLES, COLLECTIBLE_CASH, COLLECTIBLE_COMPLETION, RADIO_LINES, starsForHeat, upgradeCost, carStats, jobTimer, jobReward, resprayCost, bustFine, dailyReward, loginCash, dateKey, dayDiff, nextStreak, dailyRoute, comboMultiplier, comboCash, airCash, comboMilestone, eventPayMultiplier, eventHeatDecayMultiplier, rivalTopSpeed, rivalReward, rivalRespect, collectibleReward, chainMultiplier, chainMilestoneBonus, specialJobBonus, duskFactor, CHALLENGES, challengeById, defaultChallengeBoard, refillChallengeBoard, WEATHER, rainDuration, weatherModifiers, BRIDGE, bridgeStateAt, TRAIN, trainStateAt, CREW, crewBonuses, DISTRICTS, DISTRICT_LEVELS, districtAt, districtLevel, districtPayMultiplier, districtHeatDecayMultiplier, GHOST, isBetterGhost, UNDERGLOWS, HORNS, PLATE_PRICE, cleanPlate, SPIKES, spikeSpeedCap, unmarkedSpeedFactor, STORY_PAINT, CHAPTERS, chapterById, chapterReward, chapterUnlocked, BOSS, bossReady, CAMERAS, CAMERA, cameraFine, DRIFT_ZONES, DRIFT_MEDAL_PAY, driftMedal, driftScoreRate, BUSINESSES, BUSINESS, businessIncome, businessTickPay, offlineBusinessPay, LEGENDS, legendScore, weekNumber, legendRows, FESTIVALS, FESTIVAL_TOKENS, FESTIVAL_TOKEN_PAY, FESTIVAL_SET_BONUS, festivalForWeek, festivalPayMultiplier, CAR_CLASSES, CLASS_RACES, classForCar, classRacePay, CORAL, FERRY, CORAL_DROPS, areaAt, ferryCost, ferryDestination, policeWantCount, CLUES, PHANTOM_RUN, clueChainReady, ESCORT, escortReward, TREASURE_SPOTS, treasureForDate, treasureReward, RUSH, rushStateAt, PRESTIGE, prestigeEligible, prestigeMultiplier, prestigeResetFields, RADIO_STATIONS, stationById, nextStation, BOAT, boatPrize, BALLOON, balloonReward, CAR_MEET, carMeetScore, vexMeetScore, carMeetPrize, RARE_PARTS, rarePartBonuses, POSTER, bountyFor, newspaperForDate, gamepadInput, markerPalette, NIGHT, nightFactor, nightJobMultiplier, spotlightFactor, TUNNEL, tunnelToll, tunnelHeatAfter, DRAG, dragPrize, dragAiTime, HILL, hillMedal, hillMedalPay, CABS, cabsUnlocked, cabDriverPay, cabTickPay, FIREWORKS, fireworksTokenSpots, STORM, stormModifiers, defaultSave, validateSave };
+  module.exports = { CONFIG, CARS, UPGRADES, PAINTS, JOB_TYPES, ACHIEVEMENTS, COMBO, RAMPS, EVENTS, EVENT_FIRST_DELAY, EVENT_GAP, RIVAL, COLLECTIBLES, COLLECTIBLE_CASH, COLLECTIBLE_COMPLETION, RADIO_LINES, starsForHeat, upgradeCost, carStats, jobTimer, jobReward, resprayCost, bustFine, dailyReward, loginCash, dateKey, dayDiff, nextStreak, dailyRoute, comboMultiplier, comboCash, airCash, comboMilestone, eventPayMultiplier, eventHeatDecayMultiplier, rivalTopSpeed, rivalReward, rivalRespect, collectibleReward, chainMultiplier, chainMilestoneBonus, specialJobBonus, duskFactor, CHALLENGES, challengeById, defaultChallengeBoard, refillChallengeBoard, WEATHER, rainDuration, weatherModifiers, BRIDGE, bridgeStateAt, TRAIN, trainStateAt, CREW, crewBonuses, DISTRICTS, DISTRICT_LEVELS, districtAt, districtLevel, districtPayMultiplier, districtHeatDecayMultiplier, GHOST, isBetterGhost, UNDERGLOWS, HORNS, PLATE_PRICE, cleanPlate, SPIKES, spikeSpeedCap, unmarkedSpeedFactor, STORY_PAINT, CHAPTERS, chapterById, chapterReward, chapterUnlocked, BOSS, bossReady, CAMERAS, CAMERA, cameraFine, DRIFT_ZONES, DRIFT_MEDAL_PAY, driftMedal, driftScoreRate, BUSINESSES, BUSINESS, businessIncome, businessTickPay, offlineBusinessPay, LEGENDS, legendScore, weekNumber, legendRows, FESTIVALS, FESTIVAL_TOKENS, FESTIVAL_TOKEN_PAY, FESTIVAL_SET_BONUS, festivalForWeek, festivalPayMultiplier, CAR_CLASSES, CLASS_RACES, classForCar, classRacePay, CORAL, FERRY, CORAL_DROPS, areaAt, ferryCost, ferryDestination, policeWantCount, CLUES, PHANTOM_RUN, clueChainReady, ESCORT, escortReward, TREASURE_SPOTS, treasureForDate, treasureReward, RUSH, rushStateAt, PRESTIGE, prestigeEligible, prestigeMultiplier, prestigeResetFields, RADIO_STATIONS, stationById, nextStation, BOAT, boatPrize, BALLOON, balloonReward, CAR_MEET, carMeetScore, vexMeetScore, carMeetPrize, RARE_PARTS, rarePartBonuses, POSTER, bountyFor, newspaperForDate, gamepadInput, markerPalette, NIGHT, nightFactor, nightJobMultiplier, spotlightFactor, TUNNEL, tunnelToll, tunnelHeatAfter, DRAG, dragPrize, dragAiTime, HILL, hillMedal, hillMedalPay, CABS, cabsUnlocked, cabDriverPay, cabTickPay, FIREWORKS, fireworksTokenSpots, STORM, stormModifiers, CONTROLS, validSteeringStyle, clampControl, applySteeringSettings, wheelSteerFromDegrees, autoCentreStep, gearForSpeed, reverseLightsOn, brakeLightsOn, layoutClassFor, defaultSave, validateSave };
 }
 </script>
 <script>
@@ -1642,6 +1736,7 @@ const AudioSys = {
     }
   },
   nearMiss() { this.noise(0.22, 0.12, 2400); },
+  reverseBeep() { this.tone(1046, 0.14, 'sine', 0.12); },
   startMusic() {
     if (this.musicTimer) clearTimeout(this.musicTimer);
     const station = stationById(save.settings.radio);
@@ -1704,8 +1799,8 @@ const G = {
   policeSearch: { searching: false, lastSeen: null },
   air: { z: 0, vz: 0, time: 0, rampCd: 0 },
   showcase: { angle: -0.5, flip: 1 },
-  keys: {}, touch: { left: false, right: false, gas: false, brake: false, hand: false, nitro: false },
-  dragSteer: 0, pointer: { down: false, x: 0, y: 0 },
+  keys: {}, touch: { left: false, right: false, gas: false, brake: false, hand: false, nitro: false, reverse: false },
+  dragSteer: 0, wheelSteer: 0, wheelDeg: 0, steerSmooth: 0, gear: 'N', fSpeed: 0, reverseBeepTimer: 0, pointer: { down: false, x: 0, y: 0 },
   playClock: 0, nearMissRun: 0,
   weather: { raining: false, timer: WEATHER.firstDelay, duration: 0 },
   bridge: { bonusCd: 0, splashCd: 0 },
@@ -3692,7 +3787,8 @@ function inputState() {
   let steer = 0;
   if (k['arrowleft'] || k['a'] || t.left) steer -= 1;
   if (k['arrowright'] || k['d'] || t.right) steer += 1;
-  if (save.settings.touchScheme === 'drag' && G.dragSteer) steer = clamp(G.dragSteer, -1, 1);
+  if (save.settings.steeringStyle === 'drag' && G.dragSteer) steer = clamp(G.dragSteer, -1, 1);
+  if (save.settings.steeringStyle === 'wheel' && G.wheelSteer) steer = clamp(G.wheelSteer, -1, 1);
   if (save.settings.pointerSteer && G.pointer.down && G.player) {
     const dx = G.pointer.x - window.innerWidth / 2, dy = G.pointer.y - window.innerHeight / 2;
     const want = Math.atan2(dy, dx);
@@ -3701,10 +3797,12 @@ function inputState() {
   const pad = save.settings.gamepad && navigator.getGamepads
     ? gamepadInput(Array.from(navigator.getGamepads()).find(g => g && g.connected)) : gamepadInput(null);
   if (pad.steer) steer = pad.steer;
+  steer = applySteeringSettings(steer, save.settings);
   return {
     steer,
     gas: !!(k['arrowup'] || k['w'] || t.gas || pad.gas || (save.settings.pointerSteer && G.pointer.down)),
     brake: !!(k['arrowdown'] || k['s'] || t.brake || pad.brake),
+    reverse: !!(k['x'] || t.reverse),
     hand: !!(k[' '] || t.hand || pad.hand),
     nitro: !!(k['shift'] || t.nitro || pad.nitro)
   };
@@ -3725,19 +3823,29 @@ function updatePlayer(dt) {
     const hillMult = districtAt(p.x, p.y) === 'hill' && districtLevel(save.districtRespect.hill || 0) >= 1 ? 1.5 : 1;
     G.nitro = Math.min(stats.nitroCapacity, G.nitro + 7 * hillMult * dt);
   }
-  if (inp.gas) fSpeed += stats.accel * dt * (fSpeed < 0 ? 2.2 : 1);
+  if (inp.reverse) fSpeed -= (fSpeed > 12 ? 430 : 235) * dt;
+  else if (inp.gas) fSpeed += stats.accel * dt * (fSpeed < 0 ? 2.2 : 1);
   else if (inp.brake) fSpeed -= (fSpeed > 12 ? 430 : 190) * dt;
   else fSpeed -= fSpeed * 0.55 * dt;
   const offroad = !onRoad(p.x, p.y);
   const dragK = offroad ? 0.85 : 0.16;
   fSpeed -= fSpeed * dragK * dt * (Math.abs(fSpeed) > top ? 2.4 : 1);
-  fSpeed = clamp(fSpeed, -125, top * 1.04);
+  fSpeed = clamp(fSpeed, -CONTROLS.reverseTopSpeed, top * 1.04);
+  G.fSpeed = fSpeed;
+  G.gear = gearForSpeed(fSpeed, inp.reverse);
+  G.reverseBeepTimer -= dt;
+  if (G.gear === 'R' && save.settings.reverseBeep && G.reverseBeepTimer <= 0) { AudioSys.reverseBeep(); G.reverseBeepTimer = 0.85; }
+  if (inp.gas && !save.settings.reducedMotion && Math.random() < 0.35) G.particles.push({ x: p.x - fx * 27, y: p.y - fy * 27, vx: -fx * 55 + (Math.random() - 0.5) * 22, vy: -fy * 55 + (Math.random() - 0.5) * 22, life: 0.5, color: 'rgba(210,215,225,0.55)', r: 3.5 });
+  if ((G.weather.raining || G.storm.state === 'active') && Math.abs(fSpeed) > 130 && !save.settings.reducedMotion && Math.random() < 0.65) G.particles.push({ x: p.x - fx * 24, y: p.y - fy * 24, vx: -p.vx * 0.35, vy: -p.vy * 0.35, life: 0.4, color: 'rgba(190,225,255,0.75)', r: 4 });
   const speedRatio = clamp(Math.abs(fSpeed) / 240, 0, 1);
   let turnRate = 2.45 * stats.grip * speedRatio;
   if (save.settings.steeringAssist) turnRate *= 1.12;
   if (inp.hand) turnRate *= 1.55;
-  p.angle += inp.steer * turnRate * dt * (fSpeed < 0 ? -1 : 1);
-  p.steerVis = inp.steer;
+  G.steerSmooth = autoCentreStep(G.steerSmooth, inp.steer, dt, save.settings.autoCentre);
+  p.angle += G.steerSmooth * turnRate * dt * (fSpeed < 0 ? -1 : 1);
+  p.steerVis = G.steerSmooth;
+  p.brakeVis = brakeLightsOn(inp.brake, G.gear);
+  p.reverseVis = reverseLightsOn(G.gear);
   const wm = G.storm.state === 'active' ? stormModifiers(true) : weatherModifiers(G.weather.raining);
   const gripKeep = inp.hand ? Math.pow(wm.gripKeepHand, dt) : Math.pow(wm.gripKeepNormal, dt);
   latX *= gripKeep; latY *= gripKeep;
@@ -4181,6 +4289,7 @@ function drawCarShape(c, x, y, angle, color, opts) {
   c.save();
   c.translate(x, y);
   c.rotate(angle);
+  if (opts.bounce) c.translate(0, Math.sin(opts.bounce) * 1.1);
   if (opts.underglow) {
     const ug = c.createRadialGradient(0, 0, 4, 0, 0, 48);
     ug.addColorStop(0, opts.underglow + 'cc'); ug.addColorStop(1, opts.underglow + '00');
@@ -4192,13 +4301,21 @@ function drawCarShape(c, x, y, angle, color, opts) {
   sh.addColorStop(0, 'rgba(20,16,10,0.42)'); sh.addColorStop(1, 'rgba(20,16,10,0)');
   c.fillStyle = sh;
   c.beginPath(); c.ellipse(3, 6, 34, 19, 0, 0, Math.PI * 2); c.fill();
-  /* tyres with tread and hubcaps */
-  for (const w of [[-15, -15], [13, -15], [-15, 9], [13, 9]]) {
+  /* tyres: front wheels visibly turn with steering, spokes spin */
+  const steerA = (opts.steerVis || 0) * 0.5;
+  const spin = (opts.spin || 0);
+  for (const w of [[-15, -15, 0], [13, -15, 1], [-15, 9, 0], [13, 9, 1]]) {
+    c.save(); c.translate(w[0] + 6, w[1] + 3.5); if (w[2]) c.rotate(steerA);
     c.fillStyle = '#141419';
-    c.beginPath(); c.roundRect(w[0], w[1], 12, 7, 3); c.fill();
-    c.fillStyle = '#3a3f4a'; c.fillRect(w[0] + 2, w[1] + 1, 8, 1.6);
-    c.fillStyle = '#c9d1d9';
-    c.beginPath(); c.arc(w[0] + 6, w[1] + 3.5, 2.1, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.roundRect(-6, -3.5, 12, 7, 3); c.fill();
+    c.strokeStyle = '#454b58'; c.lineWidth = 1.4;
+    for (let sp = 0; sp < 3; sp++) {
+      const a = spin + sp * Math.PI * 2 / 3;
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * 4.6, Math.sin(a) * 2.8); c.stroke();
+    }
+    c.fillStyle = '#d7dee8';
+    c.beginPath(); c.arc(0, 0, 2.1, 0, Math.PI * 2); c.fill();
+    c.restore();
   }
   /* body with natural paint gradient, darker flanks, bright shoulder */
   const bodyPath = () => {
@@ -4253,9 +4370,21 @@ function drawCarShape(c, x, y, angle, color, opts) {
   }
   c.fillStyle = '#fff6c9';
   c.beginPath(); c.ellipse(26.5, -8, 3.4, 2.6, 0, 0, Math.PI * 2); c.ellipse(26.5, 8, 3.4, 2.6, 0, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#e63946';
-  c.beginPath(); c.roundRect(-26, -10, 3.4, 6, 1.5); c.fill();
-  c.beginPath(); c.roundRect(-26, 4, 3.4, 6, 1.5); c.fill();
+  c.fillStyle = opts.brake ? '#ff2233' : '#e63946';
+  if (opts.brake) { c.shadowColor = 'rgba(255,40,60,0.95)'; c.shadowBlur = 13; }
+  c.beginPath(); c.roundRect(-26, -10, 3.4, opts.brake ? 7 : 6, 1.5); c.fill();
+  c.beginPath(); c.roundRect(-26, 3, 3.4, opts.brake ? 7 : 6, 1.5); c.fill();
+  c.shadowBlur = 0;
+  if (opts.reverse) {
+    c.fillStyle = '#ffffff'; c.shadowColor = 'rgba(255,255,255,0.95)'; c.shadowBlur = 12;
+    c.beginPath(); c.roundRect(-26.5, -3.4, 3.6, 6.8, 1.6); c.fill(); c.shadowBlur = 0;
+  }
+  if (opts.indicator && Math.floor((typeof G !== 'undefined' ? G.time : 0) * 2.4) % 2 === 0) {
+    c.fillStyle = '#ffb703'; c.shadowColor = 'rgba(255,183,3,0.95)'; c.shadowBlur = 10;
+    const iy = opts.indicator < 0 ? -11.5 : 8.5;
+    c.beginPath(); c.roundRect(23, iy, 5, 3.4, 1.5); c.fill();
+    c.beginPath(); c.roundRect(-26, iy, 4, 3.4, 1.5); c.fill(); c.shadowBlur = 0;
+  }
   if (opts.police || opts.unmarked) {
     const phase = Math.floor(G.time * 7) % 2 === 0;
     if (opts.police) {
@@ -4292,7 +4421,10 @@ function drawCarShape(c, x, y, angle, color, opts) {
   c.restore();
 }
 function drawWorld() {
-  const zoom = clamp(Math.min(viewW, viewH) / 760, 0.62, 1.25);
+  let zoom = clamp(Math.min(viewW, viewH) / 760, 0.62, 1.25);
+  if (!save.settings.reducedMotion && G.player) {
+    zoom *= 1 - clamp(Math.abs(G.fSpeed) / 560, 0, 1) * 0.07 - (G.gear === 'R' ? 0.08 : 0);
+  }
   const camX = G.cam.x, camY = G.cam.y;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const night = save.settings.reducedMotion ? 0.12 : nightFactor(G.tod);
@@ -4969,6 +5101,7 @@ function drawWorld() {
   drawMarketArch();
   drawCranes();
   for (const palm of palms) if (inView(palm.x, palm.y, 60)) drawPalm(palm.x, palm.y, palm.s);
+  drawRealismDetails(inView, night);
   drawRound6World(inView, night);
   /* roadblocks */
   for (const rb of G.roadblocks) {
@@ -5047,10 +5180,10 @@ function drawWorld() {
       ctx.translate(G.player.x, G.player.y - G.air.z * 0.55);
       const sc = 1 + G.air.z / 260;
       ctx.scale(sc, sc);
-      drawCarShape(ctx, 0, 0, G.player.angle, currentPaint(), { taxi: save.currentCar === 'cab' && !G.swappedCar, underglow: currentUnderglow(), plate: G.swappedCar ? null : save.custom.plate });
+      drawCarShape(ctx, 0, 0, G.player.angle, currentPaint(), { taxi: save.currentCar === 'cab' && !G.swappedCar, underglow: currentUnderglow(), plate: G.swappedCar ? null : save.custom.plate, steerVis: G.player.steerVis, brake: G.player.brakeVis, reverse: G.player.reverseVis, indicator: Math.abs(G.fSpeed) < 170 ? Math.sign(G.steerSmooth) * (Math.abs(G.steerSmooth) > 0.35 ? 1 : 0) : 0, spin: G.time * clamp(Math.abs(G.fSpeed) / 55, 0, 9), bounce: Math.abs(G.fSpeed) > 40 && !save.settings.reducedMotion ? G.time * 17 : 0 });
       ctx.restore();
     } else {
-      drawCarShape(ctx, G.player.x, G.player.y, G.player.angle, currentPaint(), { taxi: save.currentCar === 'cab' && !G.swappedCar, underglow: currentUnderglow(), plate: G.swappedCar ? null : save.custom.plate });
+      drawCarShape(ctx, G.player.x, G.player.y, G.player.angle, currentPaint(), { taxi: save.currentCar === 'cab' && !G.swappedCar, underglow: currentUnderglow(), plate: G.swappedCar ? null : save.custom.plate, steerVis: G.player.steerVis, brake: G.player.brakeVis, reverse: G.player.reverseVis, indicator: Math.abs(G.fSpeed) < 170 ? Math.sign(G.steerSmooth) * (Math.abs(G.steerSmooth) > 0.35 ? 1 : 0) : 0, spin: G.time * clamp(Math.abs(G.fSpeed) / 55, 0, 9), bounce: Math.abs(G.fSpeed) > 40 && !save.settings.reducedMotion ? G.time * 17 : 0 });
     }
     if (G.job) drawNavArrow();
   }
@@ -5137,6 +5270,120 @@ function drawWorld() {
   ctx.fillStyle = vg; ctx.fillRect(0, 0, viewW, viewH);
 }
 
+function drawRealismDetails(inView, night) {
+  const camX = G.cam.x, camY = G.cam.y;
+  const viewR = Math.hypot(viewW, viewH) / 2 + 160;
+  /* manholes, drain grates, tar seams, kerb wear on roads in view */
+  for (const c of CONFIG.roadCenters) {
+    for (let t = Math.floor((camY - viewR) / 300) * 300; t < camY + viewR; t += 300) {
+      if (t < 0 || t > CONFIG.world - 280) continue;
+      const h = texHash(c, t);
+      ctx.fillStyle = 'rgba(22,24,34,0.75)';
+      ctx.beginPath(); ctx.ellipse(c - 28 + h * 56, t + h * 120, 11, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(200,205,215,0.35)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(c - 28 + h * 56, t + h * 120, 8, 5.5, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(16,18,28,0.8)';
+      for (let gI = 0; gI < 4; gI++) ctx.fillRect(c - CONFIG.roadWidth / 2 + 3, t + 150 + gI * 7, 17, 3.4);
+      ctx.strokeStyle = 'rgba(12,14,22,0.5)'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(c - CONFIG.roadWidth / 2, t + 230 + h * 40); ctx.lineTo(c + CONFIG.roadWidth / 2, t + 238 + h * 40); ctx.stroke();
+    }
+    for (let t = Math.floor((camX - viewR) / 300) * 300; t < camX + viewR; t += 300) {
+      if (t < 0 || t > CONFIG.world - 160) continue;
+      const h = texHash(t, c * 1.3);
+      ctx.fillStyle = 'rgba(22,24,34,0.7)';
+      ctx.beginPath(); ctx.ellipse(t + h * 120, c - 28 + h * 56, 11, 8, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  /* construction cones and barriers near the market works */
+  for (let i = 0; i < 7; i++) {
+    const cx = 930 + i * 42, cy = 1215 + (i % 2) * 26;
+    if (!inView(cx, cy, 60)) continue;
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath(); ctx.ellipse(cx + 3, cy + 5, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f76707';
+    ctx.beginPath(); ctx.moveTo(cx, cy - 13); ctx.lineTo(cx + 9, cy + 7); ctx.lineTo(cx - 9, cy + 7); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(cx - 5.5, cy - 2, 11, 4);
+  }
+  /* drifting cloud shadows, birds, wind leaves */
+  if (!save.settings.reducedMotion) {
+    for (let i = 0; i < 3; i++) {
+      const cx = ((G.time * (14 + i * 6) + i * 1500) % 5200) - 500;
+      const cy = 350 + i * 800 + Math.sin(G.time * 0.05 + i) * 120;
+      if (!inView(cx, cy, 520)) continue;
+      const cg = ctx.createRadialGradient(cx, cy, 30, cx, cy, 430);
+      cg.addColorStop(0, 'rgba(30,40,70,' + (0.13 * (1 - night)) + ')');
+      cg.addColorStop(1, 'rgba(30,40,70,0)');
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.ellipse(cx, cy, 430, 210, 0.4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(20,28,48,0.75)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    for (let i = 0; i < 5; i++) {
+      const bx = ((G.time * 65 + i * 730) % 5000) - 300;
+      const by = 260 + i * 430 + Math.sin(G.time * 1.7 + i * 2) * 26;
+      if (!inView(bx, by, 80)) continue;
+      const flap = Math.sin(G.time * 9 + i * 1.8) * 6;
+      ctx.beginPath();
+      ctx.moveTo(bx - 13, by + flap); ctx.quadraticCurveTo(bx - 4, by - 5, bx, by);
+      ctx.quadraticCurveTo(bx + 4, by - 5, bx + 13, by + flap);
+      ctx.stroke();
+    }
+    const gusty = G.storm.state === 'active' || G.weather.raining;
+    for (let i = 0; i < (gusty ? 26 : 10); i++) {
+      const lx = camX - viewR + ((i * 389 + G.time * (gusty ? 260 : 70)) % (viewR * 2));
+      const ly = camY - viewR + ((i * 271 + Math.sin(G.time * 2 + i) * 60) % (viewR * 2));
+      ctx.fillStyle = i % 3 ? 'rgba(120,170,80,0.7)' : 'rgba(230,200,140,0.7)';
+      ctx.save(); ctx.translate(lx, ly); ctx.rotate(G.time * 3 + i);
+      ctx.beginPath(); ctx.ellipse(0, 0, 5, 2.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+  }
+  /* rain splash rings and harbour light reflections */
+  if (G.weather.raining || G.storm.state === 'active') {
+    ctx.strokeStyle = 'rgba(210,235,255,0.55)'; ctx.lineWidth = 1.6;
+    for (let i = 0; i < 42; i++) {
+      const rx = camX - viewR + ((i * 331) % Math.max(200, viewR * 2));
+      const ry = camY - viewR + ((i * 197) % Math.max(200, viewR * 2));
+      const ph = (G.time * 1.8 + i * 0.37) % 1;
+      ctx.globalAlpha = 0.55 * (1 - ph);
+      ctx.beginPath(); ctx.ellipse(rx, ry, 3 + ph * 11, 2 + ph * 6, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (night > 0.2) {
+    for (let i = 0; i < 26; i++) {
+      const wx = 1960 + (i % 7) * 62, wy = 2060 + Math.floor(i / 7) * 54;
+      if (!inView(wx, wy, 90)) continue;
+      const wob = save.settings.reducedMotion ? 0 : Math.sin(G.time * 2.2 + i) * 5;
+      ctx.fillStyle = 'rgba(255,205,120,' + (0.16 * night) + ')';
+      ctx.beginPath(); ctx.ellipse(wx + wob, wy, 24, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  /* golden hour sun glare from the west, dawn fog band */
+  const todT = ((G.tod % NIGHT.cycle) + NIGHT.cycle) % NIGHT.cycle;
+  if (!save.settings.reducedMotion && todT > 80 && todT < 210) {
+    const sg = ctx.createRadialGradient(camX - viewR * 0.9, camY - viewR * 0.35, 10, camX - viewR * 0.9, camY - viewR * 0.35, viewR * 1.15);
+    sg.addColorStop(0, 'rgba(255,196,110,0.30)'); sg.addColorStop(1, 'rgba(255,196,110,0)');
+    ctx.fillStyle = sg; ctx.fillRect(camX - viewR * 1.4, camY - viewR * 1.4, viewR * 2.8, viewR * 2.8);
+  }
+  if (!save.settings.reducedMotion && todT >= NIGHT.dawnStart && todT < NIGHT.dayStart + 40) {
+    ctx.fillStyle = 'rgba(225,235,245,0.13)';
+    for (let i = 0; i < 4; i++) {
+      const fy = camY - viewR + i * viewR * 0.55 + Math.sin(G.time * 0.24 + i) * 30;
+      ctx.beginPath(); ctx.ellipse(camX, fy, viewR * 1.15, 54, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  /* speed lines at very high speed */
+  if (!save.settings.reducedMotion && Math.abs(G.fSpeed) > 430 && G.player) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2.4;
+    for (let i = 0; i < 14; i++) {
+      const a = G.player.angle + Math.PI + (i / 14 - 0.5) * 1.5;
+      const r0 = 90 + (i * 37) % 120;
+      ctx.beginPath();
+      ctx.moveTo(G.player.x + Math.cos(a) * r0, G.player.y + Math.sin(a) * r0);
+      ctx.lineTo(G.player.x + Math.cos(a) * (r0 + 64), G.player.y + Math.sin(a) * (r0 + 64));
+      ctx.stroke();
+    }
+  }
+}
 function drawRound6World(inView, night) {
   /* harbour tunnel portals with lit mouths */
   for (const tz of [TUNNEL.main, TUNNEL.coral]) {
@@ -5578,9 +5825,30 @@ function drawMinimap() {
 
 /* ---------- Screens ---------- */
 const root = $('screen-root');
+function applyControlSettings() {
+  const st = save.settings;
+  document.body.classList.toggle('layout-left', layoutClassFor(st) === 'layout-left');
+  const touch = $('touch');
+  touch.style.setProperty('--bscale', st.buttonScale);
+  touch.style.setProperty('--bopacity', st.touchOpacity);
+  const wheelMode = st.steeringStyle === 'wheel';
+  $('wheel').classList.toggle('hidden', !wheelMode);
+  $('t-left').classList.toggle('hidden', wheelMode);
+  $('t-right').classList.toggle('hidden', wheelMode);
+  $('wheelrim').style.transform = 'rotate(' + (G.wheelDeg || 0) + 'deg)';
+  $('wheel').setAttribute('aria-valuenow', Math.round((G.wheelSteer || 0) * 100));
+}
+function showControlHint() {
+  $('controlhint').classList.remove('hidden');
+}
+function hideControlHint() {
+  $('controlhint').classList.add('hidden');
+  if (!save.controlsHintSeen) { save.controlsHintSeen = true; persist(); }
+}
 function showHud(on) {
   $('hud').classList.toggle('hidden', !on);
   $('touch').classList.toggle('hidden', !(on && isTouch));
+  if (on) applyControlSettings();
 }
 function hideScreen() { root.innerHTML = ''; }
 function showPrompt(msg) {
@@ -5681,9 +5949,10 @@ function startPlaying() {
   hideScreen();
   G.screen = 'playing';
   showHud(true);
+  if (!save.controlsHintSeen) showControlHint();
   if (!save.tutorialSeen) {
     G.tutorialStep = 1;
-    toast(isTouch ? 'Hold GAS to drive. Steer with the arrows.' : 'Drive with WASD or arrow keys. Shift is nitro.');
+    toast(isTouch ? 'Hold GAS to drive. Steer with the wheel or arrows. REVERSE button goes backwards.' : 'Drive with WASD or arrow keys. X is reverse, Shift is nitro.');
   }
   if (!G.job) setTimeout(() => { if (G.screen === 'playing' && !G.job) showOffers(); }, 500);
 }
@@ -6207,7 +6476,15 @@ function showSettings(backTo) {
     '<div class="setrow"><span>Sound effects</span><input type="range" id="s-sfx" min="0" max="100" value="' + Math.round(s.sfx * 100) + '"></div>' +
     '<div class="setrow"><span>Reduced motion</span><button class="toggle' + (s.reducedMotion ? ' on' : '') + '" id="s-motion">' + (s.reducedMotion ? 'ON' : 'OFF') + '</button></div>' +
     '<div class="setrow"><span>Steering assist</span><button class="toggle' + (s.steeringAssist ? ' on' : '') + '" id="s-assist">' + (s.steeringAssist ? 'ON' : 'OFF') + '</button></div>' +
-    '<div class="setrow"><span>Touch steering</span><button class="toggle' + (s.touchScheme === 'drag' ? ' on' : '') + '" id="s-touch">' + (s.touchScheme === 'drag' ? 'DRAG' : 'BUTTONS') + '</button></div>' +
+    '<div class="setrow"><span>Steering style</span><button class="toggle on" id="s-touch">' + s.steeringStyle.toUpperCase() + '</button></div>' +
+    '<div class="setrow"><span>Steering sensitivity</span><input type="range" id="s-sens" min="50" max="160" value="' + Math.round(s.steeringSensitivity * 100) + '"></div>' +
+    '<div class="setrow"><span>Steering auto-centre</span><input type="range" id="s-centre" min="0" max="100" value="' + Math.round(s.autoCentre * 100) + '"></div>' +
+    '<div class="setrow"><span>Invert steering</span><button class="toggle' + (s.invertSteering ? ' on' : '') + '" id="s-invert">' + (s.invertSteering ? 'ON' : 'OFF') + '</button></div>' +
+    '<div class="setrow"><span>Touch layout</span><button class="toggle on" id="s-layout">' + (s.touchLayout === 'left' ? 'LEFT HAND' : 'RIGHT HAND') + '</button></div>' +
+    '<div class="setrow"><span>Button size</span><input type="range" id="s-bsize" min="80" max="130" value="' + Math.round(s.buttonScale * 100) + '"></div>' +
+    '<div class="setrow"><span>Button opacity</span><input type="range" id="s-bopacity" min="35" max="100" value="' + Math.round(s.touchOpacity * 100) + '"></div>' +
+    '<div class="setrow"><span>Reverse beep</span><button class="toggle' + (s.reverseBeep ? ' on' : '') + '" id="s-revbeep">' + (s.reverseBeep ? 'ON' : 'OFF') + '</button></div>' +
+    '<div class="setrow"><span>Controls hint card</span><button class="toggle" id="s-hint">SHOW</button></div>' +
     '<div class="setrow"><span>Mouse hold to steer</span><button class="toggle' + (s.pointerSteer ? ' on' : '') + '" id="s-pointer">' + (s.pointerSteer ? 'ON' : 'OFF') + '</button></div>' +
     '<div class="setrow"><span>Ghost best Hot Run</span><button class="toggle' + (s.ghost ? ' on' : '') + '" id="s-ghost">' + (s.ghost ? 'ON' : 'OFF') + '</button></div>' +
     '<div class="setrow"><span>Radio station (R in game)</span><button class="toggle on" id="s-radio">' + stationById(s.radio).name.toUpperCase() + '</button></div>' +
@@ -6219,7 +6496,21 @@ function showSettings(backTo) {
   $('s-sfx').oninput = e => { s.sfx = e.target.value / 100; AudioSys.init(); AudioSys.applyVolumes(); persist(); };
   $('s-motion').onclick = () => { s.reducedMotion = !s.reducedMotion; persist(); showSettings(backTo); };
   $('s-assist').onclick = () => { s.steeringAssist = !s.steeringAssist; persist(); showSettings(backTo); };
-  $('s-touch').onclick = () => { s.touchScheme = s.touchScheme === 'drag' ? 'buttons' : 'drag'; persist(); showSettings(backTo); };
+  $('s-touch').onclick = () => {
+    const order = CONTROLS.styles;
+    s.steeringStyle = order[(order.indexOf(s.steeringStyle) + 1) % order.length];
+    s.touchScheme = s.steeringStyle === 'drag' ? 'drag' : 'buttons';
+    G.wheelSteer = 0; G.wheelDeg = 0; G.dragSteer = 0;
+    persist(); applyControlSettings(); showSettings(backTo);
+  };
+  $('s-sens').oninput = e => { s.steeringSensitivity = clampControl(e.target.value / 100, CONTROLS.sensitivityMin, CONTROLS.sensitivityMax, 1); persist(); };
+  $('s-centre').oninput = e => { s.autoCentre = clampControl(e.target.value / 100, 0, 1, 0.6); persist(); };
+  $('s-invert').onclick = () => { s.invertSteering = !s.invertSteering; persist(); showSettings(backTo); };
+  $('s-layout').onclick = () => { s.touchLayout = s.touchLayout === 'left' ? 'right' : 'left'; persist(); applyControlSettings(); showSettings(backTo); };
+  $('s-bsize').oninput = e => { s.buttonScale = clampControl(e.target.value / 100, CONTROLS.buttonScaleMin, CONTROLS.buttonScaleMax, 1); persist(); applyControlSettings(); };
+  $('s-bopacity').oninput = e => { s.touchOpacity = clampControl(e.target.value / 100, CONTROLS.opacityMin, CONTROLS.opacityMax, 0.9); persist(); applyControlSettings(); };
+  $('s-revbeep').onclick = () => { s.reverseBeep = !s.reverseBeep; persist(); showSettings(backTo); };
+  $('s-hint').onclick = () => { showControlHint(); };
   $('s-pointer').onclick = () => { s.pointerSteer = !s.pointerSteer; persist(); showSettings(backTo); };
   $('s-ghost').onclick = () => { s.ghost = !s.ghost; if (!s.ghost) G.ghostPlay = null; persist(); showSettings(backTo); };
   $('s-radio').onclick = () => { AudioSys.init(); switchRadioStation(); showSettings(backTo); };
@@ -6237,6 +6528,7 @@ function showHelp(backTo) {
     '<div class="screen"><div class="panel">' +
     '<h2>How to play</h2>' +
     '<div class="helptext">' +
+    '<p><b>Steering and reverse:</b> steer with A and D or arrow keys, touch arrows, drag anywhere, or the on-screen steering wheel. Pick Buttons, Wheel or Drag in Settings, with sensitivity, auto-centre, invert, left or right hand layout, button size and opacity. Accelerate with GAS or W. Brake with BRAKE or S. Reverse with the big REVERSE button or the X key, reverse lights and beep included. The D N R gear light and speed sit at the bottom of the screen.</p>' +
     '<p><b>Jobs:</b> Fare and Delivery have a pickup then a drop off. Hot Runs pay most but start with 2 wanted stars. Finish inside the timer for up to 40 percent bonus.</p>' +
     '<p><b>Cash:</b> job money is unbanked. Drive into the green GARAGE zone slowly to bank it. If police box you in until the bust meter fills, you lose unbanked cash and pay a fine.</p>' +
     '<p><b>Heat:</b> hitting traffic, pavement driving and speeding past police raise your stars. Break line of sight and stay hidden to cool down, or pay at a purple RESPRAY garage.</p>' +
@@ -6281,7 +6573,7 @@ function showHelp(backTo) {
     '<p><b>Hill climb:</b> start gate in the hills, switchback checkpoints to the summit viewpoint. Bronze 80s, silver 60s, gold 45s, first medals pay. Drift downhill afterwards for a bonus.</p>' +
     '<p><b>Palmport Cabs:</b> unlock with the car wash or 120 respect. Hire up to 5 AI drivers, assign districts, banked income every 3 minutes, lucky bonus fares, one HQ upgrade for x1.6 income.</p>' +
     '<p><b>Fireworks and storm:</b> harbour fireworks on festival evenings, after boss escapes and story completion, spark tokens pay $75 unbanked. Rare coastal storms bring gusts that push your car, job pay x1.35 and slower police.</p>' +
-    '<p><b>Keys:</b> WASD or arrows drive, Space drift, Shift nitro, E interact and dig and ferry, R accept rival race or switch radio, H horn and escort clear, F photo, C challenges, G map, M mute, P pause. Touch buttons appear on phones.</p>' +
+    '<p><b>Keys:</b> WASD or arrows drive and steer, X reverse, Space drift, Shift nitro, E interact and dig and ferry, R accept rival race or switch radio, H horn and escort clear, F photo, C challenges, G map, M mute, P pause. On phones use GAS, BRAKE, REVERSE, DRIFT and your chosen steering style.</p>' +
     '</div>' +
     '<button class="bigbtn" id="h-back">BACK</button>' +
     '</div></div>';
@@ -6410,6 +6702,14 @@ function updateHud() {
     $('combotext').textContent = 'COMBO x' + G.combo.chain + '  pay x' + comboMultiplier(G.combo.chain).toFixed(1);
     $('combobar').style.width = clamp(G.combo.timer / COMBO.window * 100, 0, 100) + '%';
   } else comboEl.classList.add('hidden');
+  const gear = G.gear || 'N';
+  $('gear-d').className = 'g' + (gear === 'D' ? ' on' : '');
+  $('gear-n').className = 'g' + (gear === 'N' ? ' on' : '');
+  $('gear-r').className = 'g' + (gear === 'R' ? ' on rev' : '');
+  $('gearspeed').textContent = Math.round(Math.abs(G.fSpeed || 0) * 0.36) + ' km/h';
+  if (save.settings.steeringStyle === 'wheel') {
+    $('wheelrim').style.transform = 'rotate(' + (G.wheelDeg || 0) + 'deg)';
+  }
 }
 function toggleBigMap(force) {
   const el = $('bigmap');
@@ -6543,11 +6843,11 @@ window.addEventListener('keyup', e => { G.keys[e.key.toLowerCase()] = false; });
 canvas.addEventListener('pointerdown', e => {
   AudioSys.init();
   G.pointer.down = true; G.pointer.x = e.clientX; G.pointer.y = e.clientY;
-  if (save.settings.touchScheme === 'drag' && isTouch) G.dragStartX = e.clientX;
+  if (save.settings.steeringStyle === 'drag' && isTouch) G.dragStartX = e.clientX;
 });
 window.addEventListener('pointermove', e => {
   G.pointer.x = e.clientX; G.pointer.y = e.clientY;
-  if (G.pointer.down && save.settings.touchScheme === 'drag' && isTouch && G.dragStartX !== undefined) {
+  if (G.pointer.down && save.settings.steeringStyle === 'drag' && isTouch && G.dragStartX !== undefined) {
     G.dragSteer = clamp((e.clientX - G.dragStartX) / 90, -1, 1);
   }
 });
@@ -6564,7 +6864,51 @@ function bindTouch(id, prop) {
 bindTouch('t-left', 'left'); bindTouch('t-right', 'right');
 bindTouch('t-gas', 'gas'); bindTouch('t-brake', 'brake');
 bindTouch('t-hand', 'hand'); bindTouch('t-nitro', 'nitro');
+bindTouch('t-reverse', 'reverse');
+/* Steering wheel: drag to rotate, works with another finger on GAS
+   because each control tracks its own pointer. Release springs back
+   according to the auto-centre setting. */
+(function bindWheel() {
+  const wheel = $('wheel');
+  let activePointer = null, startAngle = 0, startDeg = 0;
+  const angleOf = e => {
+    const r = wheel.getBoundingClientRect();
+    return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+  };
+  wheel.addEventListener('pointerdown', e => {
+    e.preventDefault(); AudioSys.init();
+    activePointer = e.pointerId;
+    try { wheel.setPointerCapture(e.pointerId); } catch (err) {}
+    startAngle = angleOf(e); startDeg = G.wheelDeg || 0;
+  });
+  wheel.addEventListener('pointermove', e => {
+    if (activePointer !== e.pointerId) return;
+    e.preventDefault();
+    let delta = angleOf(e) - startAngle;
+    while (delta > 180) delta -= 360;
+    while (delta < -180) delta += 360;
+    G.wheelDeg = clamp(startDeg + delta, -CONTROLS.wheelMaxDeg, CONTROLS.wheelMaxDeg);
+    G.wheelSteer = wheelSteerFromDegrees(G.wheelDeg);
+    applyControlSettings();
+  });
+  const release = e => {
+    if (activePointer !== e.pointerId) return;
+    activePointer = null;
+    const spring = () => {
+      if (activePointer !== null) return;
+      G.wheelDeg = autoCentreStep(G.wheelDeg, 0, 1 / 30, save.settings.autoCentre);
+      if (Math.abs(G.wheelDeg) < 1.5) G.wheelDeg = 0;
+      G.wheelSteer = wheelSteerFromDegrees(G.wheelDeg);
+      applyControlSettings();
+      if (G.wheelDeg !== 0) setTimeout(spring, 33);
+    };
+    spring();
+  };
+  wheel.addEventListener('pointerup', release);
+  wheel.addEventListener('pointercancel', release);
+})();
 $('t-swap').addEventListener('click', () => interact());
+$('hint-ok').addEventListener('click', () => { AudioSys.init(); AudioSys.click(); hideControlHint(); });
 
 function pollGamepad() {
   const pill = $('padpill');
@@ -7127,6 +7471,43 @@ function runAutotest() {
     const r6migrated = validateSave(JSON.parse('{"version":1,"cash":9999,"ownedCars":["buggy","gt"],"currentCar":"gt","stats":{"jobsDone":60}}'));
     check('round 5 save migrates to round 6', r6migrated.cash === 9999 && r6migrated.tunnel.pass === false &&
       r6migrated.cabs.drivers.length === 0 && r6migrated.cabs.hq === 1 && r6migrated.hill.medal === 0, '');
+    /* Round 7 controls */
+    hideScreen(); G.screen = 'playing'; showHud(true);
+    save.settings.steeringStyle = 'wheel'; save.settings.touchLayout = 'left';
+    save.settings.buttonScale = 1.2; save.settings.touchOpacity = 0.7;
+    applyControlSettings();
+    check('wheel style shows wheel hides arrows', !$('wheel').classList.contains('hidden') &&
+      $('t-left').classList.contains('hidden') && document.body.classList.contains('layout-left'), '');
+    const wheelEl = $('wheel'), wr = wheelEl.getBoundingClientRect();
+    const wcx = wr.left + wr.width / 2, wcy = wr.top + wr.height / 2;
+    wheelEl.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7, clientX: wcx, clientY: wcy - 60, bubbles: true }));
+    wheelEl.dispatchEvent(new PointerEvent('pointermove', { pointerId: 7, clientX: wcx + 60, clientY: wcy, bubbles: true }));
+    check('wheel drag steers right', G.wheelDeg > 60 && G.wheelSteer > 0.5, 'deg ' + Math.round(G.wheelDeg));
+    wheelEl.dispatchEvent(new PointerEvent('pointerup', { pointerId: 7, clientX: wcx + 60, clientY: wcy, bubbles: true }));
+    G.wheelDeg = 0; G.wheelSteer = 0;
+    save.settings.steeringStyle = 'buttons'; save.settings.touchLayout = 'right';
+    applyControlSettings();
+    check('buttons style restores arrows', $('wheel').classList.contains('hidden') &&
+      !$('t-left').classList.contains('hidden') && !$('t-reverse').classList.contains('hidden'), '');
+    G.player.x = 1050; G.player.y = 1500; G.player.angle = -Math.PI / 2;
+    G.player.vx = 0; G.player.vy = 0; G.keys = {}; G.touch.reverse = true;
+    const revY = G.player.y;
+    sim(0.8, {});
+    check('reverse button drives backwards gear R', G.gear === 'R' && G.fSpeed < -20 && G.player.y > revY && G.player.reverseVis === true,
+      'gear ' + G.gear + ' fSpeed ' + Math.round(G.fSpeed));
+    updateHud();
+    check('gear indicator shows R', $('gear-r').className.includes('on') && $('gearspeed').textContent.includes('km/h'), $('gearspeed').textContent);
+    G.touch.reverse = false; G.player.vx = 0; G.player.vy = 0;
+    showControlHint();
+    const hintShown = !$('controlhint').classList.contains('hidden');
+    $('hint-ok').click();
+    check('control hint shows and dismisses', hintShown && $('controlhint').classList.contains('hidden') && save.controlsHintSeen === true, '');
+    const r7save = validateSave(JSON.parse(JSON.stringify(save)));
+    check('round 7 settings persist through validate', r7save.settings.steeringStyle === 'buttons' &&
+      r7save.settings.buttonScale === 1.2 && r7save.settings.touchOpacity === 0.7 && r7save.controlsHintSeen === true, '');
+    const r7migrated = validateSave(JSON.parse('{"version":1,"cash":777,"settings":{"touchScheme":"drag"}}'));
+    check('round 6 save migrates steering style', r7migrated.cash === 777 && r7migrated.settings.steeringStyle === 'drag' &&
+      r7migrated.settings.steeringSensitivity === 1 && r7migrated.settings.reverseBeep === true, '');
     hideScreen(); G.screen = 'playing'; showHud(true);
     persist();
     check('save persisted', !!localStorage.getItem(SAVE_KEY), '');
@@ -7151,7 +7532,7 @@ if (new URLSearchParams(location.search).get('autotest') === '1') {
   setTimeout(runAutotest, 350);
 }
 const demoParam = new URLSearchParams(location.search).get('demo');
-if (['garage', 'offers', 'stats', 'challenges', 'crew', 'rain', 'bridge', 'photo', 'story', 'business', 'legends', 'races', 'boss', 'coral', 'prestige', 'boat', 'balloon', 'carmeet', 'poster', 'night', 'tunnel', 'drag', 'hill', 'cabs', 'fireworks', 'storm'].includes(demoParam)) {
+if (['garage', 'offers', 'stats', 'challenges', 'crew', 'rain', 'bridge', 'photo', 'story', 'business', 'legends', 'races', 'boss', 'coral', 'prestige', 'boat', 'balloon', 'carmeet', 'poster', 'night', 'tunnel', 'drag', 'hill', 'cabs', 'fireworks', 'storm', 'wheel', 'reverse', 'controls'].includes(demoParam)) {
   setTimeout(() => {
     if (demoParam === 'garage') showGarage('title');
     else if (demoParam === 'stats') showStats('title');
@@ -7178,6 +7559,9 @@ if (['garage', 'offers', 'stats', 'challenges', 'crew', 'rain', 'bridge', 'photo
     else if (demoParam === 'cabs') { save.cash = 20000; save.businesses.carwash = 1; showCabs('title'); }
     else if (demoParam === 'fireworks') { hideScreen(); G.screen = 'playing'; showHud(true); G.tod = 280; G.player.x = 1950; G.player.y = 2100; G.cam.x = 1950; G.cam.y = 2100; startFireworks('harbour celebration'); }
     else if (demoParam === 'storm') { hideScreen(); G.screen = 'playing'; showHud(true); G.player.x = 450; G.player.y = 1350; G.player.angle = -Math.PI / 2; G.cam.x = 450; G.cam.y = 1350; G.storm.state = 'active'; G.storm.timer = STORM.seconds; AudioSys.setRain(true); G.keys = { w: true }; banner('COASTAL STORM', 'Gusts push your car. Job pay x1.35.'); }
+    else if (demoParam === 'wheel') { save.settings.steeringStyle = 'wheel'; hideScreen(); G.screen = 'playing'; showHud(true); G.player.x = 1050; G.player.y = 1500; G.player.angle = -Math.PI / 2; G.cam.x = 1050; G.cam.y = 1500; G.wheelDeg = 72; G.wheelSteer = wheelSteerFromDegrees(72); applyControlSettings(); $('touch').classList.remove('hidden'); G.keys = { w: true }; banner('STEERING WHEEL', 'Drag the wheel to steer. REVERSE button goes backwards.'); }
+    else if (demoParam === 'reverse') { save.settings.steeringStyle = 'wheel'; hideScreen(); G.screen = 'playing'; showHud(true); G.player.x = 1050; G.player.y = 1500; G.player.angle = -Math.PI / 2; G.cam.x = 1050; G.cam.y = 1500; applyControlSettings(); $('touch').classList.remove('hidden'); G.touch.reverse = true; banner('REVERSE', 'Gear R, reverse lights and beep. X key works too.'); }
+    else if (demoParam === 'controls') { hideScreen(); G.screen = 'playing'; showHud(true); showControlHint(); }
     else { startPlaying(); showOffers(); }
   }, 300);
 }
