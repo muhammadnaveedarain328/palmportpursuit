@@ -46,6 +46,18 @@
   .chalgrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 12px; margin: 14px 0; text-align: left; }
   .crewgrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 12px; margin: 14px 0; text-align: left; }
   .plateinput { width: min(280px,80vw); padding: 12px; border-radius: 12px; border: 3px solid #ffd166; background: #f4f1de; color: #14213d; font-weight: 900; font-size: 20px; letter-spacing: 3px; text-align: center; text-transform: uppercase; }
+  #poster { position: absolute; right: 10px; top: 150px; width: 168px; background: linear-gradient(180deg,#f4e3bb,#e8cf9a); color: #3d2b12; border: 3px solid #8a5a2b; border-radius: 8px; padding: 10px; text-align: center; transform: rotate(2deg); box-shadow: 0 10px 26px rgba(0,0,0,.5); pointer-events: none; }
+  #poster h3 { letter-spacing: 3px; font-size: 19px; }
+  #poster .pstars { color: #b23a48; font-size: 19px; letter-spacing: 2px; }
+  #poster .pbounty { font-size: 21px; font-weight: 900; }
+  #poster small { display: block; font-weight: 800; letter-spacing: 1px; }
+  #padpill { position: absolute; left: 10px; top: 150px; background: rgba(16,24,48,.85); border: 2px solid #8be9c9; border-radius: 999px; padding: 4px 12px; font-weight: 900; font-size: 12px; }
+  .news { background: linear-gradient(180deg,#f7ecd2,#ecd9ae); color: #2b2118; border: 3px double #6b4f2a; border-radius: 10px; padding: 12px 16px; margin: 12px auto; text-align: left; max-width: 560px; }
+  .news h3 { text-align: center; letter-spacing: 2px; font-size: 21px; border-bottom: 2px solid #6b4f2a; padding-bottom: 5px; }
+  .news .headline { font-size: 19px; font-weight: 900; text-align: center; margin: 7px 0; }
+  .news p { font-size: 13.5px; line-height: 1.45; margin: 3px 0; }
+  .news b { color: #8a3b12; }
+  @media (max-width: 640px) { #poster { top: 252px; width: 138px; padding: 7px; } #padpill { top: 252px; } }
   #eventpill { position: absolute; left: 50%; bottom: max(34px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: rgba(16,24,48,.85); border: 2px solid #ffd166; border-radius: 999px; padding: 4px 14px; font-weight: 900; font-size: 13px; white-space: nowrap; }
   #rivalprompt { position: absolute; left: 50%; top: 34%; transform: translateX(-50%); background: rgba(29,20,64,.94); border: 3px solid #c77dff; border-radius: 18px; padding: 14px 20px; text-align: center; font-weight: 800; max-width: 92vw; pointer-events: auto; box-shadow: 0 14px 36px rgba(0,0,0,.5); }
   #rivalprompt .bigbtn { margin: 8px 4px 2px; padding: 10px 18px; font-size: 16px; display: inline-block; width: auto; }
@@ -159,6 +171,8 @@
       </div>
     </div>
   </div>
+  <div id="padpill" class="hidden">GAMEPAD CONNECTED</div>
+  <div id="poster" class="hidden"></div>
   <div id="toast"></div>
   <div id="banner"></div>
   <div id="radio"><small>PALMPORT POLICE RADIO</small><span id="radiotext"></span></div>
@@ -331,7 +345,12 @@ const ACHIEVEMENTS = [
   { id: 'phantomowner', name: 'Phantom Owner', desc: 'Claim the legendary Palmport Phantom' },
   { id: 'escorthero', name: 'Clear Route Hero', desc: 'Finish an escort clear route event' },
   { id: 'treasurehunter', name: 'Treasure Hunter', desc: 'Dig up 3 daily treasures' },
-  { id: 'prestigelegend', name: 'Prestige Legend', desc: 'Take Legend prestige once' }
+  { id: 'prestigelegend', name: 'Prestige Legend', desc: 'Take Legend prestige once' },
+  { id: 'regatta', name: 'Regatta Winner', desc: 'Win the Coral Cay harbour regatta' },
+  { id: 'sky', name: 'Sky Rings', desc: 'Collect all 8 balloon sky rings in one tour' },
+  { id: 'meet', name: 'Show Stopper', desc: 'Win the weekly Palm Avenues car meet' },
+  { id: 'parts', name: 'Rare Parts Collector', desc: 'Earn all 6 rare tuning parts' },
+  { id: 'poster', name: 'Poster Legend', desc: 'Escape with a wanted poster bounty' }
 ];
 
 /* Pure logic, also exercised by the node tests. */
@@ -897,11 +916,169 @@ function nextStation(id) {
   return RADIO_STATIONS[(i + 1) % RADIO_STATIONS.length];
 }
 
+/* Enhancement round 5: regatta, balloon, car meet, rare parts, wanted
+   posters, newspaper, gamepad, colourblind markers. Exact numbers:
+   Boat entry 250 banked, prizes by position 1 to 4 pay banked
+   1500, 900, 500, 250 and respect 12, 8, 5, 2. Six buoys, one lap.
+   Balloon tour 150 seconds, 8 sky rings at 120 unbanked each, landing
+   pad finish pays 500 unbanked and 10 respect, no heat gain.
+   Car meet weekly at Palm Avenues, judged out of 100: paint 15,
+   underglow 15, plate 10, upgrades 30, rarity 20, rare parts 10.
+   Beat Vex for 1200 banked and the Gold Palm trophy, draw 600 and
+   Silver, lose 300 and Bronze. One prize entry per week.
+   Rare parts each give a small permanent bonus to every car.
+   Wanted poster at 4 stars plus: bounty 300 plus 100 per star plus
+   15 per second of poster chase, capped at 2500, paid unbanked on
+   escape. Newspaper rotates daily from date-seeded original lines. */
+const BOAT = { entry: 250, dock: { x: 3000, y: 1275, r: 100 },
+  buoys: [{ x: 2620, y: 1080 }, { x: 2480, y: 780 }, { x: 2620, y: 480 },
+    { x: 2520, y: 1500 }, { x: 2660, y: 1830 }, { x: 2720, y: 1420 }],
+  prizes: [1500, 900, 500, 250], respect: [12, 8, 5, 2],
+  aiNames: ['Marina Sol', 'Theo Brine', 'June Harbor'], aiSpeeds: [252, 266, 280] };
+function boatPrize(position) {
+  const i = Math.min(4, Math.max(1, Math.floor(position || 4))) - 1;
+  return { cash: BOAT.prizes[i], respect: BOAT.respect[i] };
+}
+const BALLOON = { launch: { x: 750, y: 2250, r: 100 }, seconds: 150,
+  ringCash: 120, finishCash: 500, finishRespect: 10,
+  rings: [{ x: 1050, y: 1950 }, { x: 1500, y: 1650 }, { x: 1950, y: 1350 },
+    { x: 2250, y: 900 }, { x: 2700, y: 750 }, { x: 3300, y: 900 },
+    { x: 3600, y: 1500 }, { x: 3000, y: 1950 }] };
+function balloonReward(rings, landed) {
+  const r = Math.min(8, Math.max(0, Math.floor(rings || 0)));
+  return { cash: r * BALLOON.ringCash + (landed ? BALLOON.finishCash : 0),
+    respect: landed ? BALLOON.finishRespect : 0 };
+}
+const CAR_MEET = { x: 750, y: 1950, r: 110, winCash: 1200, drawCash: 600, loseCash: 300 };
+function carMeetScore(input) {
+  const inp = input || {};
+  const car = CARS.find(c => c.id === inp.carId) || CARS[0];
+  const paint = inp.paintOwned ? 15 : 5;
+  const underglow = inp.underglowOwned ? 15 : 0;
+  const plate = inp.plateCustom ? 10 : 3;
+  const upgrades = Math.round(Math.min(25, Math.max(0, inp.upgradeLevels || 0)) / 25 * 30);
+  const rarity = car.legendary ? 20 : Math.round(Math.min(1, (car.price || 0) / 28000) * 20);
+  const parts = Math.round(Math.min(6, Math.max(0, inp.rareParts || 0)) / 6 * 10);
+  return { paint, underglow, plate, upgrades, rarity, parts,
+    total: paint + underglow + plate + upgrades + rarity + parts };
+}
+function vexMeetScore(week) {
+  const rnd = seededRand('meet' + week);
+  return 52 + Math.floor(rnd() * 26);
+}
+function carMeetPrize(score, vexScore) {
+  if (score > vexScore) return { place: 1, cash: CAR_MEET.winCash, trophy: 'Gold Palm', respect: 15 };
+  if (score === vexScore) return { place: 2, cash: CAR_MEET.drawCash, trophy: 'Silver Palm', respect: 8 };
+  return { place: 3, cash: CAR_MEET.loseCash, trophy: 'Bronze Palm', respect: 4 };
+}
+const RARE_PARTS = [
+  { id: 'goldenturbo', name: 'Golden Turbo', feat: 'Escape the police at 5 stars', desc: 'Top speed +3 percent, acceleration +3 percent, every car' },
+  { id: 'coralgrip', name: 'Coral Grip Tyres', feat: 'Earn a gold medal in any drift zone', desc: 'Grip +5 percent, every car' },
+  { id: 'phantomexhaust', name: 'Phantom Exhaust', feat: 'Claim the Palmport Phantom', desc: 'Nitro capacity +15, boost +0.05, every car' },
+  { id: 'harbourcooler', name: 'Harbour Intercooler', feat: 'Win the Coral Cay regatta', desc: 'Heat rises 8 percent slower, every car' },
+  { id: 'skysilk', name: 'Sky Silk Lining', feat: 'Collect all 8 balloon sky rings', desc: 'Job pay +5 percent' },
+  { id: 'showpolish', name: 'Showroom Polish', feat: 'Win the weekly car meet', desc: 'Car meet score +10' }
+];
+function rarePartBonuses(owned) {
+  const has = id => Array.isArray(owned) && owned.includes(id);
+  return {
+    topMult: has('goldenturbo') ? 1.03 : 1,
+    accelMult: has('goldenturbo') ? 1.03 : 1,
+    gripMult: has('coralgrip') ? 1.05 : 1,
+    nitroCapacityAdd: has('phantomexhaust') ? 15 : 0,
+    nitroBoostAdd: has('phantomexhaust') ? 0.05 : 0,
+    heatMult: has('harbourcooler') ? 0.92 : 1,
+    jobPayMult: has('skysilk') ? 1.05 : 1,
+    meetScoreAdd: has('showpolish') ? 10 : 0
+  };
+}
+const POSTER = { minStars: 4, base: 300, perStar: 100, perSecond: 15, cap: 2500 };
+function bountyFor(stars, seconds) {
+  if ((stars || 0) < POSTER.minStars) return 0;
+  return Math.min(POSTER.cap, Math.round(POSTER.base + POSTER.perStar * stars +
+    POSTER.perSecond * Math.max(0, seconds || 0)));
+}
+const NEWS_HEADLINES = [
+  'Golden hour traffic flows smooth on Palm Avenue',
+  'Harbour regatta entries open at Coral Cay Beach Club',
+  'Balloon tours lift off from the Palm Avenues field',
+  'Car meet judges polish their clipboards for this week',
+  'Chief Venn reminds drivers that respray garages exist',
+  'Market stalls report a run on coconuts and chrome',
+  'Ferry captain spots a golden palm glinting at dawn',
+  'Drift zones get fresh paint and stricter medals'
+];
+const NEWS_WEATHER = [
+  'Sunny with a sea breeze, perfect driving',
+  'A coastal shower may drift through later',
+  'Clear skies over both islands all day',
+  'Warm dusk expected, headlights by evening',
+  'Light harbour mist early, then golden sun'
+];
+const NEWS_TIPS = [
+  'Bank job cash often, unbanked cash is bust bait',
+  'Plain cars cool heat faster than flashy ones',
+  'Chain three jobs without banking for x1.5 pay',
+  'Businesses earn while you are away, capped at 8 hours',
+  'Slow down for speed cameras, clean passes count',
+  'The ferry is half price at Coral Cay respect level 1',
+  'Near misses and drifts build combo pay up to x3'
+];
+function newspaperForDate(key, facts) {
+  const f = facts || {};
+  const rnd = seededRand('news' + key);
+  const pick = arr => arr[Math.floor(rnd() * arr.length)];
+  return {
+    masthead: 'THE PALMPORT GAZETTE',
+    date: key,
+    headline: pick(NEWS_HEADLINES),
+    weather: pick(NEWS_WEATHER),
+    tip: pick(NEWS_TIPS),
+    festival: f.festival || 'Festival week in Palmport',
+    challenge: f.challenge || 'Challenge of the day on the board',
+    leader: f.leader || 'Marina Sol leads the Legends table',
+    meet: f.meet || 'Weekly car meet at Palm Avenues, Vex Marlowe has entered'
+  };
+}
+function gamepadInput(pad) {
+  const out = { steer: 0, gas: false, brake: false, hand: false, nitro: false,
+    interact: false, pause: false, menu: false, up: false, down: false, connected: false };
+  if (!pad) return out;
+  out.connected = true;
+  const ax = (pad.axes && pad.axes[0]) || 0;
+  if (Math.abs(ax) > 0.18) out.steer = Math.max(-1, Math.min(1, ax));
+  const btn = i => !!(pad.buttons && pad.buttons[i] && (pad.buttons[i].pressed || pad.buttons[i].value > 0.35));
+  if (btn(14)) out.steer = -1;
+  if (btn(15)) out.steer = 1;
+  out.gas = btn(7);
+  out.brake = btn(6) || btn(1);
+  out.hand = btn(2);
+  out.nitro = btn(3) || btn(5);
+  out.interact = btn(0);
+  out.pause = btn(9);
+  out.menu = btn(8);
+  out.up = btn(12);
+  out.down = btn(13);
+  return out;
+}
+function markerPalette(colourblind) {
+  if (colourblind) return {
+    star: '#ffffff', starOff: 'rgba(255,255,255,.30)', heat: '#ffffff',
+    pickup: '#56b4e9', drop: '#f0e442', pickupShape: 'square', dropShape: 'diamond',
+    policeA: '#ffffff', policeB: '#0072b2', label: true
+  };
+  return {
+    star: '#ffd166', starOff: 'rgba(255,255,255,.28)', heat: '#ff7b54',
+    pickup: '#8be9c9', drop: '#ffd166', pickupShape: 'circle', dropShape: 'circle',
+    policeA: '#ff5964', policeB: '#4cc9f0', label: false
+  };
+}
+
 function defaultSave() {
   return {
     version: 1, cash: CONFIG.startCash, ownedCars: ['buggy'], currentCar: 'buggy',
     upgrades: {}, paints: {}, ownedPaints: {},
-    stats: { jobsDone: 0, faresDone: 0, nearMisses: 0, totalBanked: 0, busts: 0, escapes: 0, bestCombo: 0, longestEscapeSec: 0, rivalWins: 0, rivalLosses: 0, bossEscapes: 0, classRaceWins: 0, cameraFlashes: 0, escorts: 0, treasures: 0, ferryTrips: 0 },
+    stats: { jobsDone: 0, faresDone: 0, nearMisses: 0, totalBanked: 0, busts: 0, escapes: 0, bestCombo: 0, longestEscapeSec: 0, rivalWins: 0, rivalLosses: 0, bossEscapes: 0, classRaceWins: 0, cameraFlashes: 0, escorts: 0, treasures: 0, ferryTrips: 0, boatWins: 0, boatRaces: 0, balloonTours: 0, balloonBestRings: 0, carMeetWins: 0, postersEscaped: 0 },
     collectibles: [], respect: 0,
     challenges: { board: defaultChallengeBoard(), progress: {}, completed: 0 },
     crew: [], crewFreeResprayDate: null,
@@ -919,8 +1096,10 @@ function defaultSave() {
     phantom: { clues: [], claimed: false },
     treasure: { lastDate: null, streak: 0, total: 0 },
     prestige: { tier: 0 },
+    rareParts: [], trophies: [], wantedPosters: [],
+    boat: { bestSeconds: 0 }, carMeet: { week: -1, score: 0, place: 0 },
     daily: { streak: 0, lastClaimed: null, loginClaimed: null },
-    settings: { music: 0.6, sfx: 0.8, reducedMotion: false, steeringAssist: true, touchScheme: 'buttons', pointerSteer: false, ghost: true, radio: 'chill' },
+    settings: { music: 0.6, sfx: 0.8, reducedMotion: false, steeringAssist: true, touchScheme: 'buttons', pointerSteer: false, ghost: true, radio: 'chill', gamepad: true, colourblind: false },
     tutorialSeen: false
   };
 }
@@ -974,6 +1153,8 @@ function validateSave(raw) {
     d.settings.pointerSteer = !!s.pointerSteer;
     d.settings.ghost = s.ghost !== false;
     d.settings.radio = stationById(s.radio).id;
+    d.settings.gamepad = s.gamepad !== false;
+    d.settings.colourblind = !!s.colourblind;
   }
   if (raw.challenges && typeof raw.challenges === 'object') {
     const ch = raw.challenges;
@@ -1064,11 +1245,29 @@ function validateSave(raw) {
   if (raw.prestige && typeof raw.prestige === 'object') {
     d.prestige.tier = Math.min(20, Math.floor(num(raw.prestige.tier, 0)));
   }
+  if (Array.isArray(raw.rareParts)) {
+    d.rareParts = Array.from(new Set(raw.rareParts.filter(id => RARE_PARTS.some(part => part.id === id))));
+  }
+  if (Array.isArray(raw.trophies)) {
+    d.trophies = raw.trophies.filter(t => t && typeof t === 'object' && typeof t.name === 'string')
+      .slice(-12).map(t => ({ name: String(t.name).slice(0, 40), week: Math.floor(num(t.week, 0)), score: Math.floor(num(t.score, 0)) }));
+  }
+  if (Array.isArray(raw.wantedPosters)) {
+    d.wantedPosters = raw.wantedPosters.filter(t => t && typeof t === 'object')
+      .slice(-12).map(t => ({ date: typeof t.date === 'string' ? t.date : '', stars: Math.min(5, Math.floor(num(t.stars, 0))),
+        bounty: Math.floor(num(t.bounty, 0)), car: typeof t.car === 'string' ? t.car.slice(0, 40) : '', plate: typeof t.plate === 'string' ? t.plate.slice(0, 8) : '' }));
+  }
+  if (raw.boat && typeof raw.boat === 'object') d.boat.bestSeconds = Math.round(num(raw.boat.bestSeconds, 0) * 10) / 10;
+  if (raw.carMeet && typeof raw.carMeet === 'object') {
+    d.carMeet.week = typeof raw.carMeet.week === 'number' && isFinite(raw.carMeet.week) ? Math.floor(raw.carMeet.week) : -1;
+    d.carMeet.score = Math.floor(num(raw.carMeet.score, 0));
+    d.carMeet.place = Math.floor(num(raw.carMeet.place, 0));
+  }
   d.tutorialSeen = !!raw.tutorialSeen;
   return d;
 }
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { CONFIG, CARS, UPGRADES, PAINTS, JOB_TYPES, ACHIEVEMENTS, COMBO, RAMPS, EVENTS, EVENT_FIRST_DELAY, EVENT_GAP, RIVAL, COLLECTIBLES, COLLECTIBLE_CASH, COLLECTIBLE_COMPLETION, RADIO_LINES, starsForHeat, upgradeCost, carStats, jobTimer, jobReward, resprayCost, bustFine, dailyReward, loginCash, dateKey, dayDiff, nextStreak, dailyRoute, comboMultiplier, comboCash, airCash, comboMilestone, eventPayMultiplier, eventHeatDecayMultiplier, rivalTopSpeed, rivalReward, rivalRespect, collectibleReward, chainMultiplier, chainMilestoneBonus, specialJobBonus, duskFactor, CHALLENGES, challengeById, defaultChallengeBoard, refillChallengeBoard, WEATHER, rainDuration, weatherModifiers, BRIDGE, bridgeStateAt, TRAIN, trainStateAt, CREW, crewBonuses, DISTRICTS, DISTRICT_LEVELS, districtAt, districtLevel, districtPayMultiplier, districtHeatDecayMultiplier, GHOST, isBetterGhost, UNDERGLOWS, HORNS, PLATE_PRICE, cleanPlate, SPIKES, spikeSpeedCap, unmarkedSpeedFactor, STORY_PAINT, CHAPTERS, chapterById, chapterReward, chapterUnlocked, BOSS, bossReady, CAMERAS, CAMERA, cameraFine, DRIFT_ZONES, DRIFT_MEDAL_PAY, driftMedal, driftScoreRate, BUSINESSES, BUSINESS, businessIncome, businessTickPay, offlineBusinessPay, LEGENDS, legendScore, weekNumber, legendRows, FESTIVALS, FESTIVAL_TOKENS, FESTIVAL_TOKEN_PAY, FESTIVAL_SET_BONUS, festivalForWeek, festivalPayMultiplier, CAR_CLASSES, CLASS_RACES, classForCar, classRacePay, CORAL, FERRY, CORAL_DROPS, areaAt, ferryCost, ferryDestination, policeWantCount, CLUES, PHANTOM_RUN, clueChainReady, ESCORT, escortReward, TREASURE_SPOTS, treasureForDate, treasureReward, RUSH, rushStateAt, PRESTIGE, prestigeEligible, prestigeMultiplier, prestigeResetFields, RADIO_STATIONS, stationById, nextStation, defaultSave, validateSave };
+  module.exports = { CONFIG, CARS, UPGRADES, PAINTS, JOB_TYPES, ACHIEVEMENTS, COMBO, RAMPS, EVENTS, EVENT_FIRST_DELAY, EVENT_GAP, RIVAL, COLLECTIBLES, COLLECTIBLE_CASH, COLLECTIBLE_COMPLETION, RADIO_LINES, starsForHeat, upgradeCost, carStats, jobTimer, jobReward, resprayCost, bustFine, dailyReward, loginCash, dateKey, dayDiff, nextStreak, dailyRoute, comboMultiplier, comboCash, airCash, comboMilestone, eventPayMultiplier, eventHeatDecayMultiplier, rivalTopSpeed, rivalReward, rivalRespect, collectibleReward, chainMultiplier, chainMilestoneBonus, specialJobBonus, duskFactor, CHALLENGES, challengeById, defaultChallengeBoard, refillChallengeBoard, WEATHER, rainDuration, weatherModifiers, BRIDGE, bridgeStateAt, TRAIN, trainStateAt, CREW, crewBonuses, DISTRICTS, DISTRICT_LEVELS, districtAt, districtLevel, districtPayMultiplier, districtHeatDecayMultiplier, GHOST, isBetterGhost, UNDERGLOWS, HORNS, PLATE_PRICE, cleanPlate, SPIKES, spikeSpeedCap, unmarkedSpeedFactor, STORY_PAINT, CHAPTERS, chapterById, chapterReward, chapterUnlocked, BOSS, bossReady, CAMERAS, CAMERA, cameraFine, DRIFT_ZONES, DRIFT_MEDAL_PAY, driftMedal, driftScoreRate, BUSINESSES, BUSINESS, businessIncome, businessTickPay, offlineBusinessPay, LEGENDS, legendScore, weekNumber, legendRows, FESTIVALS, FESTIVAL_TOKENS, FESTIVAL_TOKEN_PAY, FESTIVAL_SET_BONUS, festivalForWeek, festivalPayMultiplier, CAR_CLASSES, CLASS_RACES, classForCar, classRacePay, CORAL, FERRY, CORAL_DROPS, areaAt, ferryCost, ferryDestination, policeWantCount, CLUES, PHANTOM_RUN, clueChainReady, ESCORT, escortReward, TREASURE_SPOTS, treasureForDate, treasureReward, RUSH, rushStateAt, PRESTIGE, prestigeEligible, prestigeMultiplier, prestigeResetFields, RADIO_STATIONS, stationById, nextStation, BOAT, boatPrize, BALLOON, balloonReward, CAR_MEET, carMeetScore, vexMeetScore, carMeetPrize, RARE_PARTS, rarePartBonuses, POSTER, bountyFor, newspaperForDate, gamepadInput, markerPalette, defaultSave, validateSave };
 }
 </script>
 <script>
@@ -1369,11 +1568,34 @@ const G = {
   phantomRun: null,
   escort: { state: 'idle', timer: ESCORT.firstDelay, car: null, kind: 'ambulance', cleared: 0, blockers: [], routeIdx: 0 },
   rush: { active: false, announced: false },
-  djTimer: 75
+  djTimer: 75,
+  mini: null, poster: null, padPrev: {}, partCheck: 1
 };
 function currentStats() {
-  if (G.swappedCar) return carStats('buggy', {});
-  return carStats(save.currentCar, save.upgrades[save.currentCar] || {});
+  const base = G.swappedCar ? carStats('buggy', {}) : carStats(save.currentCar, save.upgrades[save.currentCar] || {});
+  const rb = rarePartBonuses(save.rareParts);
+  base.top *= rb.topMult; base.accel *= rb.accelMult; base.grip *= rb.gripMult;
+  base.nitroCapacity += rb.nitroCapacityAdd; base.nitroBoost += rb.nitroBoostAdd;
+  base.heat *= rb.heatMult;
+  return base;
+}
+function grantRarePart(id) {
+  if (save.rareParts.includes(id)) return false;
+  save.rareParts.push(id);
+  const part = RARE_PARTS.find(x => x.id === id);
+  banner('RARE PART EARNED: ' + part.name, part.desc);
+  AudioSys.jobDone();
+  if (save.rareParts.length >= RARE_PARTS.length) unlock('parts');
+  persist();
+  return true;
+}
+function checkRareParts() {
+  if (save.achievements.includes('fivestar')) grantRarePart('goldenturbo');
+  if (DRIFT_ZONES.some(z => (save.driftMedals[z.id] || 0) >= 3)) grantRarePart('coralgrip');
+  if (save.phantom.claimed) grantRarePart('phantomexhaust');
+  if ((save.stats.boatWins || 0) >= 1) grantRarePart('harbourcooler');
+  if ((save.stats.balloonBestRings || 0) >= 8) grantRarePart('skysilk');
+  if ((save.stats.carMeetWins || 0) >= 1) grantRarePart('showpolish');
 }
 function currentUnderglow() {
   if (G.swappedCar) return null;
@@ -1464,6 +1686,8 @@ function resetRun() {
   G.escort = { state: 'idle', timer: ESCORT.firstDelay, car: null, kind: 'ambulance', cleared: 0, blockers: [], routeIdx: 0 };
   G.rush = { active: false, announced: false };
   G.djTimer = 75;
+  G.mini = null; G.poster = null; G.padPrev = {}; G.partCheck = 1;
+  $('poster').classList.add('hidden');
   G.cam.x = G.player.x; G.cam.y = G.player.y;
   spawnTraffic(); spawnParked();
   makeOffers();
@@ -1540,7 +1764,8 @@ function completeJob() {
     const festMult = festivalPayMultiplier(currentFestival(), dropDistrict);
     const rushMult = rushStateAt(G.playClock).jobPay;
     const prestigeMult = prestigeMultiplier(save.prestige.tier);
-    const pay = Math.round((eventTotal + special) * districtMult * fixerMult * chainMult * festMult * rushMult * prestigeMult) + chainBonus;
+    const rareMult = rarePartBonuses(save.rareParts).jobPayMult;
+    const pay = Math.round((eventTotal + special) * districtMult * fixerMult * chainMult * festMult * rushMult * prestigeMult * rareMult) + chainBonus;
     G.unbanked += pay;
     save.stats.jobsDone++;
     if (j.type === 'fare') { save.stats.faresDone++; unlock('firstfare'); }
@@ -1557,6 +1782,7 @@ function completeJob() {
     if (festMult > 1) note += ' ' + currentFestival().name + ' x' + festMult + '.';
     if (rushMult > 1) note += ' Rush hour x' + rushMult + '.';
     if (prestigeMult > 1) note += ' Legend prestige x' + prestigeMult.toFixed(2) + '.';
+    if (rareMult > 1) note += ' Sky Silk Lining x' + rareMult + '.';
     note += ' Bank it at the garage.';
     toast(note);
   }
@@ -2655,6 +2881,225 @@ function updateDj(dt) {
 }
 
 /* ---------- Police ---------- */
+
+/* Round 5 minigames: regatta and balloon tour. While G.mini is active
+   the car stays parked and police, jobs and heat pause. */
+function startBoatRace() {
+  if (G.mini || G.job) { toast(G.job ? 'Finish the current job first.' : 'Already busy.'); return false; }
+  if (save.cash < BOAT.entry) { toast('Regatta entry is ' + money(BOAT.entry) + ' banked. Not enough.'); return false; }
+  save.cash -= BOAT.entry;
+  save.stats.boatRaces = (save.stats.boatRaces || 0) + 1;
+  const start = { x: 2770, y: 1275 };
+  G.mini = { type: 'boat', time: 0, buoy: 0, finishedAi: 0,
+    boat: { x: start.x, y: start.y, vx: 0, vy: 0, angle: Math.PI },
+    ai: BOAT.aiNames.map((name, i) => ({ name, x: start.x + 20, y: start.y - 90 + i * 90,
+      vx: 0, vy: 0, angle: Math.PI, buoy: 0, speed: BOAT.aiSpeeds[i], done: false, color: ['#ef476f', '#ffd166', '#06d6a0'][i] })) };
+  G.cam.x = G.mini.boat.x; G.cam.y = G.mini.boat.y;
+  banner('HARBOUR REGATTA', 'Round all 6 buoys. Entry ' + money(BOAT.entry) + ' paid. First prize ' + money(BOAT.prizes[0]) + ' banked.');
+  AudioSys.jobDone(); persist();
+  return true;
+}
+function finishBoatRace(position) {
+  const prize = boatPrize(position);
+  const secs = Math.round(G.mini.time * 10) / 10;
+  save.cash += prize.cash;
+  save.respect += prize.respect;
+  if (position === 1) { save.stats.boatWins = (save.stats.boatWins || 0) + 1; unlock('regatta'); }
+  if (!save.boat.bestSeconds || secs < save.boat.bestSeconds) save.boat.bestSeconds = secs;
+  G.mini = null;
+  banner('REGATTA FINISH: ' + ['1ST', '2ND', '3RD', '4TH'][position - 1],
+    money(prize.cash) + ' banked, +' + prize.respect + ' respect. Time ' + secs + 's. Best ' + save.boat.bestSeconds + 's.');
+  AudioSys.jobDone(); checkRareParts(); persist(); updateJobInfo();
+}
+function startBalloon() {
+  if (G.mini || G.job) { toast(G.job ? 'Finish the current job first.' : 'Already busy.'); return false; }
+  if (G.stars > 0) { toast('The balloon crew will not launch with police heat. Cool down first.'); return false; }
+  G.mini = { type: 'balloon', time: 0, timer: BALLOON.seconds, rings: BALLOON.rings.map(r => ({ x: r.x, y: r.y, got: false })),
+    balloon: { x: BALLOON.launch.x, y: BALLOON.launch.y, vx: 0, vy: 0, angle: -Math.PI / 2 } };
+  G.cam.x = G.mini.balloon.x; G.cam.y = G.mini.balloon.y;
+  banner('BALLOON TOUR', 'Collect 8 sky rings at ' + money(BALLOON.ringCash) + ' each, then land on the pad. No heat up here.');
+  AudioSys.jobDone();
+  return true;
+}
+function finishBalloon(landed) {
+  const got = G.mini.rings.filter(r => r.got).length;
+  const reward = balloonReward(got, landed);
+  G.unbanked += reward.cash;
+  save.respect += reward.respect;
+  save.stats.balloonTours = (save.stats.balloonTours || 0) + 1;
+  save.stats.balloonBestRings = Math.max(save.stats.balloonBestRings || 0, got);
+  if (got >= 8) unlock('sky');
+  G.mini = null;
+  banner(landed ? 'BALLOON LANDED' : 'BALLOON TOUR OVER',
+    got + '/8 sky rings, ' + money(reward.cash) + ' unbanked' + (reward.respect ? ', +' + reward.respect + ' respect' : '') + '. Bank it at the garage.');
+  AudioSys.jobDone(); checkRareParts(); persist(); updateJobInfo();
+}
+function updateMini(dt) {
+  const m = G.mini, inp = inputState();
+  m.time += dt;
+  if (m.type === 'boat') {
+    const b = m.boat;
+    const fx = Math.cos(b.angle), fy = Math.sin(b.angle);
+    let fSpeed = b.vx * fx + b.vy * fy;
+    if (inp.gas) fSpeed += 190 * dt;
+    else if (inp.brake) fSpeed -= 150 * dt;
+    else fSpeed -= fSpeed * 0.35 * dt;
+    fSpeed = clamp(fSpeed, -60, 305);
+    b.angle += inp.steer * 1.55 * dt * clamp(Math.abs(fSpeed) / 140, 0.25, 1) * (fSpeed < 0 ? -1 : 1);
+    const nfx = Math.cos(b.angle), nfy = Math.sin(b.angle);
+    let latX = b.vx - fx * fSpeed, latY = b.vy - fy * fSpeed;
+    const keep = Math.pow(0.25, dt);
+    b.vx = nfx * fSpeed + latX * keep; b.vy = nfy * fSpeed + latY * keep;
+    b.x = clamp(b.x + b.vx * dt, 2380, 2880); b.y = clamp(b.y + b.vy * dt, 260, 2180);
+    if (Math.random() < 0.6 && !save.settings.reducedMotion)
+      G.particles.push({ x: b.x - nfx * 24, y: b.y - nfy * 24, vx: -b.vx * 0.2, vy: -b.vy * 0.2, life: 0.5, color: 'rgba(255,255,255,0.85)', r: 4 });
+    const target = BOAT.buoys[m.buoy];
+    if (target && dist(b, target) < 95) {
+      m.buoy++;
+      AudioSys.cash();
+      toast('Buoy ' + m.buoy + '/6 rounded. ' + (m.buoy >= 6 ? 'Finish!' : 'Next buoy marked.'));
+      if (m.buoy >= BOAT.buoys.length) { finishBoatRace(1 + m.finishedAi); return; }
+    }
+    for (const ai of m.ai) {
+      if (ai.done) continue;
+      const t = BOAT.buoys[ai.buoy];
+      if (!t) { ai.done = true; m.finishedAi++; continue; }
+      const want = Math.atan2(t.y - ai.y, t.x - ai.x);
+      ai.angle += clamp(angDiff(want, ai.angle), -1.4 * dt, 1.4 * dt);
+      const sp = ai.speed * (0.92 + 0.08 * Math.sin(m.time * 0.7 + ai.x));
+      ai.vx = Math.cos(ai.angle) * sp; ai.vy = Math.sin(ai.angle) * sp;
+      ai.x += ai.vx * dt; ai.y += ai.vy * dt;
+      if (dist(ai, t) < 95) { ai.buoy++; if (ai.buoy >= BOAT.buoys.length) { ai.done = true; m.finishedAi++; toast(ai.name + ' finished the regatta.'); } }
+    }
+    if (m.finishedAi >= 3) { finishBoatRace(4); return; }
+    $('jobkind').textContent = 'REGATTA  ' + Math.floor(m.time) + 's';
+    $('jobtext').textContent = 'Buoy ' + Math.min(6, m.buoy + 1) + '/6. Rivals finished: ' + m.finishedAi + '/3.';
+  } else if (m.type === 'balloon') {
+    const b = m.balloon;
+    m.timer -= dt;
+    b.angle += inp.steer * 0.85 * dt;
+    const breeze = inp.gas ? 150 : inp.brake ? 35 : 85;
+    const tx = Math.cos(b.angle) * breeze + 22, ty = Math.sin(b.angle) * breeze;
+    b.vx += (tx - b.vx) * Math.min(1, dt * 0.8);
+    b.vy += (ty - b.vy) * Math.min(1, dt * 0.8);
+    b.x = clamp(b.x + b.vx * dt, 120, 3980); b.y = clamp(b.y + b.vy * dt, 120, 2280);
+    for (const ring of m.rings) {
+      if (!ring.got && dist(b, ring) < 95) {
+        ring.got = true;
+        AudioSys.cash(); burst(ring.x, ring.y, '#ffd166', 18);
+        toast('Sky ring ' + m.rings.filter(r => r.got).length + '/8. +' + money(BALLOON.ringCash) + ' waiting at landing.');
+      }
+    }
+    const got = m.rings.filter(r => r.got).length;
+    if (got >= 8 && dist(b, BALLOON.launch) < 110) { finishBalloon(true); return; }
+    if (m.timer <= 0) { finishBalloon(false); return; }
+    $('jobkind').textContent = 'BALLOON TOUR  ' + Math.max(0, Math.ceil(m.timer)) + 's';
+    $('jobtext').textContent = got >= 8 ? 'All rings collected. Land on the pad at Palm Avenues.' : 'Sky rings ' + got + '/8. Steer gently, GAS for breeze, BRAKE to slow.';
+  }
+}
+function drawBoatShape(x, y, angle, color, label) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+  ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(4, 7, 30, 13, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.moveTo(34, 0); ctx.lineTo(8, -13); ctx.lineTo(-26, -11); ctx.lineTo(-20, 0); ctx.lineTo(-26, 11); ctx.lineTo(8, 13); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#f4f1de'; ctx.fillRect(-14, -7, 22, 14);
+  ctx.fillStyle = '#14213d'; ctx.fillRect(-8, -5, 10, 10);
+  ctx.restore();
+  if (label) { ctx.fillStyle = '#fff'; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(label, x, y - 34); }
+}
+function drawMini() {
+  const m = G.mini;
+  if (!m) return;
+  if (m.type === 'boat') {
+    BOAT.buoys.forEach((buoy, i) => {
+      const next = i === m.buoy;
+      ctx.fillStyle = next ? '#ffd166' : 'rgba(255,255,255,0.55)';
+      ctx.beginPath(); ctx.arc(buoy.x, buoy.y, next ? 20 : 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#14213d'; ctx.font = '900 17px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(String(i + 1), buoy.x, buoy.y + 6);
+      if (next) { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(buoy.x, buoy.y, 34 + Math.sin(G.time * 5) * 5, 0, Math.PI * 2); ctx.stroke(); }
+    });
+    for (const ai of m.ai) drawBoatShape(ai.x, ai.y, ai.angle, ai.color, ai.name);
+    drawBoatShape(m.boat.x, m.boat.y, m.boat.angle, '#118ab2', 'YOU');
+  } else if (m.type === 'balloon') {
+    for (const ring of m.rings) {
+      if (ring.got) continue;
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.arc(ring.x, ring.y, 46, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '900 17px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('RING', ring.x, ring.y + 6);
+    }
+    drawZone(BALLOON.launch, '#8be9c9', 'LANDING PAD');
+    const b = m.balloon;
+    ctx.save(); ctx.translate(b.x, b.y);
+    ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(26, 74, 42, 15, 0, 0, Math.PI * 2); ctx.fill();
+    const stripes = ['#ef476f', '#ffd166', '#06d6a0', '#118ab2', '#9b5de5'];
+    stripes.forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse((i - 2) * 17, -58, 19, 52, 0, 0, Math.PI * 2); ctx.fill(); });
+    ctx.strokeStyle = '#5a4632'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-28, -18); ctx.lineTo(-13, 22); ctx.moveTo(28, -18); ctx.lineTo(13, 22); ctx.stroke();
+    ctx.fillStyle = '#8a5a2b'; ctx.fillRect(-17, 20, 34, 26);
+    ctx.fillStyle = '#fff'; ctx.font = '900 14px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('YOU', 0, -126);
+    ctx.restore();
+  }
+}
+function showCarMeet(backTo) {
+  G.screen = 'carmeet';
+  const week = weekNumber(new Date());
+  const entered = save.carMeet.week === week;
+  const car = CARS.find(c => c.id === save.currentCar) || CARS[0];
+  const upTotal = Object.values(save.upgrades[save.currentCar] || {}).reduce((a, b) => a + b, 0);
+  const score = carMeetScore({ carId: save.currentCar,
+    paintOwned: (save.ownedPaints[save.currentCar] || []).length > 0 || !!save.paints[save.currentCar],
+    underglowOwned: save.custom.underglow !== 'none',
+    plateCustom: save.custom.plate !== 'PALM 1',
+    upgradeLevels: upTotal, rareParts: save.rareParts.length });
+  const meetAdd = rarePartBonuses(save.rareParts).meetScoreAdd;
+  const total = Math.min(100, score.total + meetAdd);
+  const vex = vexMeetScore(week);
+  const prize = carMeetPrize(total, vex);
+  root.innerHTML =
+    '<div class="screen"><div class="panel wide">' +
+    '<h2>Palm Avenues Car Meet</h2>' +
+    '<p class="tagline">Weekly judging, week ' + week + '. Your ' + car.name + ' against Vex Marlowe and her Coral Comet (' + vex + '/100). One prize entry per week.</p>' +
+    '<div class="statgrid">' +
+    '<div class="statbox"><b>' + score.paint + '/15</b><span>PAINT</span></div>' +
+    '<div class="statbox"><b>' + score.underglow + '/15</b><span>UNDERGLOW</span></div>' +
+    '<div class="statbox"><b>' + score.plate + '/10</b><span>PLATE ' + save.custom.plate + '</span></div>' +
+    '<div class="statbox"><b>' + score.upgrades + '/30</b><span>UPGRADES ' + upTotal + '/25 LEVELS</span></div>' +
+    '<div class="statbox"><b>' + score.rarity + '/20</b><span>RARITY</span></div>' +
+    '<div class="statbox"><b>' + score.parts + '/10</b><span>RARE PARTS ' + save.rareParts.length + '/6</span></div>' +
+    '<div class="statbox"><b>' + total + '/100</b><span>YOUR SCORE' + (meetAdd ? ' INCL SHOWROOM POLISH +' + meetAdd : '') + '</span></div>' +
+    '<div class="statbox"><b>' + vex + '/100</b><span>VEX MARLOWE</span></div>' +
+    '</div>' +
+    (entered
+      ? '<p class="tagline">Entered this week: scored ' + save.carMeet.score + '/100, placed #' + save.carMeet.place + '. Come back next week with a better build.</p>'
+      : '<p class="tagline">Judges are ready. Win pays ' + money(CAR_MEET.winCash) + ' banked and the Gold Palm trophy, draw ' + money(CAR_MEET.drawCash) + ', lose ' + money(CAR_MEET.loseCash) + '.</p>') +
+    '<h2 style="font-size:20px">Trophy shelf</h2>' +
+    (save.trophies.length ? save.trophies.slice().reverse().map(t =>
+      '<div class="ach got"><b>' + t.name + ' trophy</b> - week ' + t.week + ', scored ' + t.score + '/100</div>').join('')
+      : '<p class="helptext" style="text-align:center">No trophies yet. Paint, underglow, a custom plate and upgrades all score.</p>') +
+    (entered ? '' : '<button class="bigbtn" id="cm-enter">ENTER JUDGING</button>') +
+    '<button class="bigbtn ghost" id="cm-back">BACK</button>' +
+    '</div></div>';
+  const enterBtn = $('cm-enter');
+  if (enterBtn) enterBtn.onclick = () => {
+    save.carMeet = { week, score: total, place: prize.place };
+    save.cash += prize.cash;
+    save.respect += prize.respect;
+    save.trophies.push({ name: prize.trophy, week, score: total });
+    if (prize.place === 1) { save.stats.carMeetWins = (save.stats.carMeetWins || 0) + 1; unlock('meet'); }
+    banner('CAR MEET: ' + prize.trophy.toUpperCase() + ' TROPHY',
+      'You ' + total + ' vs Vex ' + vex + '. ' + money(prize.cash) + ' banked, +' + prize.respect + ' respect.');
+    AudioSys.jobDone(); checkRareParts(); persist();
+    showCarMeet(backTo);
+  };
+  $('cm-back').onclick = () => {
+    AudioSys.click();
+    if (backTo === 'title') showTitle();
+    else { hideScreen(); G.screen = 'playing'; showHud(true); }
+  };
+}
 function spawnPolice() {
   const want = policeWantCount(G.stars, areaAt(G.player.x, G.player.y));
   while (G.police.length < want) {
@@ -2772,12 +3217,15 @@ function inputState() {
     const want = Math.atan2(dy, dx);
     steer = clamp(angDiff(want, G.player.angle) * 1.6, -1, 1);
   }
+  const pad = save.settings.gamepad && navigator.getGamepads
+    ? gamepadInput(Array.from(navigator.getGamepads()).find(g => g && g.connected)) : gamepadInput(null);
+  if (pad.steer) steer = pad.steer;
   return {
     steer,
-    gas: !!(k['arrowup'] || k['w'] || t.gas || (save.settings.pointerSteer && G.pointer.down)),
-    brake: !!(k['arrowdown'] || k['s'] || t.brake),
-    hand: !!(k[' '] || t.hand),
-    nitro: !!(k['shift'] || t.nitro)
+    gas: !!(k['arrowup'] || k['w'] || t.gas || pad.gas || (save.settings.pointerSteer && G.pointer.down)),
+    brake: !!(k['arrowdown'] || k['s'] || t.brake || pad.brake),
+    hand: !!(k[' '] || t.hand || pad.hand),
+    nitro: !!(k['shift'] || t.nitro || pad.nitro)
   };
 }
 function updatePlayer(dt) {
@@ -2967,6 +3415,13 @@ function updateHeat(dt, drive) {
     if (newStars > G.radioStarShown) { radio(RADIO_LINES[newStars]); G.radioStarShown = newStars; }
   }
   if (newStars < G.radioStarShown) G.radioStarShown = newStars;
+  if (newStars >= POSTER.minStars && !G.poster) {
+    G.poster = { stars: newStars, seconds: 0,
+      car: (CARS.find(c => c.id === save.currentCar) || CARS[0]).name, plate: save.custom.plate };
+    banner('WANTED POSTER ISSUED', 'Escape now to claim the growing bounty, paid unbanked.');
+    radio(['Dispatch, wanted posters are going up across Palmport.']);
+  }
+  if (G.poster) { G.poster.seconds += dt; G.poster.stars = Math.max(G.poster.stars, newStars); }
   if (newStars === 0 && G.stars > 0) {
     save.stats.escapes++;
     if (G.chaseTimer > (save.stats.longestEscapeSec || 0)) save.stats.longestEscapeSec = Math.round(G.chaseTimer);
@@ -2977,6 +3432,17 @@ function updateHeat(dt, drive) {
     if (G.maxStarsThisChase >= 3) storyEvent('escape3', 1);
     if (G.maxStarsThisChase >= 5) { storyEvent('escape5', 1); queueBoss('five star escape'); }
     if (G.boss.active) finishBossEscape();
+    if (G.poster) {
+      const bounty = bountyFor(G.poster.stars, G.poster.seconds);
+      G.unbanked += bounty;
+      save.stats.postersEscaped = (save.stats.postersEscaped || 0) + 1;
+      save.wantedPosters.push({ date: dateKey(new Date()), stars: G.poster.stars, bounty, car: G.poster.car, plate: G.poster.plate });
+      save.wantedPosters = save.wantedPosters.slice(-12);
+      unlock('poster');
+      banner('POSTER BOUNTY CLAIMED', money(bounty) + ' unbanked for escaping your wanted poster. Bank it at the garage.');
+      G.poster = null;
+      $('poster').classList.add('hidden');
+    }
     G.maxStarsThisChase = 0;
     toast('You lost them. Heat cleared.');
     AudioSys.cash();
@@ -3002,6 +3468,7 @@ function doBust() {
   G.police = []; G.roadblocks = []; G.heli = null; G.job = null; G.dailyActive = false;
   if (G.boss.active) endBoss(false);
   G.swappedCar = null; G.chainCount = 0; G.chaseTimer = 0;
+  G.poster = null; $('poster').classList.add('hidden');
   G.combo.chain = 0; G.combo.timer = 0;
   G.nearMissRun = 0; G.spikes = []; G.spikeSlow = 0; G.ghostRecord = null; G.ghostPlay = null;
   G.policeSearch.searching = false;
@@ -3021,6 +3488,21 @@ function checkZones(dt) {
   if (G.ferry.riding) {
     showPrompt('Ferry crossing... ' + Math.ceil(G.ferry.timer) + 's');
     G.nearZone = null;
+    return;
+  }
+  if (!G.mini && dist(p, BOAT.dock) < BOAT.dock.r && sp < 80) {
+    showPrompt('Harbour regatta: press E to enter for ' + money(BOAT.entry) + ' banked, first prize ' + money(BOAT.prizes[0]));
+    G.nearZone = 'boat';
+    return;
+  }
+  if (!G.mini && dist(p, BALLOON.launch) < BALLOON.launch.r && sp < 80) {
+    showPrompt('Balloon tour: press E to lift off, 8 sky rings, no heat');
+    G.nearZone = 'balloon';
+    return;
+  }
+  if (!G.mini && dist(p, CAR_MEET) < CAR_MEET.r && sp < 80) {
+    showPrompt('Weekly car meet: press E for judging against Vex Marlowe');
+    G.nearZone = 'carmeet';
     return;
   }
   if (dist(p, ferryZone) < ferryZone.r && sp < 80) {
@@ -3076,6 +3558,9 @@ function checkZones(dt) {
 }
 function interact() {
   if (G.screen !== 'playing') return;
+  if (G.nearZone === 'boat') { startBoatRace(); return; }
+  if (G.nearZone === 'balloon') { startBalloon(); return; }
+  if (G.nearZone === 'carmeet') { showCarMeet('playing'); return; }
   if (G.nearZone === 'ferry') { startFerry(); return; }
   if (G.nearZone === 'treasure') { digTreasure(); return; }
   if (G.nearZone === 'garage') { showGarage(); return; }
@@ -3090,6 +3575,7 @@ function interact() {
       G.chaseTimer = 0; G.policeSearch.searching = false;
       if (G.boss.active) { endBoss(false); toast('Respray shook Chief Venn off, no boss reward.'); }
       G.heat = 0; G.stars = 0; G.maxStarsThisChase = 0; G.police = []; G.roadblocks = []; G.heli = null; G.bustMeter = 0;
+      G.poster = null; $('poster').classList.add('hidden');
       toast(cost === 0 ? 'Bruno covered this respray. Heat cleared free.' : 'Respray done. Heat cleared for ' + money(cost) + '.');
       AudioSys.cash(); persist();
     } else toast('Respray costs ' + money(cost) + '. Not enough banked cash.');
@@ -3685,19 +4171,29 @@ function drawWorld() {
     ctx.fillRect(camX - viewR, camY - viewR, viewR * 2, viewR * 2);
   }
   drawZone(CONFIG.garage, '#06d6a0', 'GARAGE');
+  drawZone(BOAT.dock, '#4cc9f0', 'REGATTA');
+  drawZone(BALLOON.launch, '#f72585', 'BALLOON TOUR');
+  drawZone(CAR_MEET, '#c77dff', 'CAR MEET');
   CONFIG.resprays.forEach(r => drawZone(r, '#9b5de5', 'RESPRAY'));
   /* job marker */
   if (G.job) {
     const t = G.job.phase === 'pickup' ? G.job.pickup : G.job.drop;
     const pulse = 1 + Math.sin(G.time * 5) * 0.14;
-    ctx.strokeStyle = G.job.phase === 'pickup' ? '#8be9c9' : '#ffd166';
+    const pal = markerPalette(save.settings.colourblind);
+    const isPickup = G.job.phase === 'pickup';
+    ctx.strokeStyle = isPickup ? pal.pickup : pal.drop;
     ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.arc(t.x, t.y, 52 * pulse, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    if (save.settings.colourblind && isPickup) ctx.rect(t.x - 46 * pulse, t.y - 46 * pulse, 92 * pulse, 92 * pulse);
+    else if (save.settings.colourblind) { ctx.moveTo(t.x, t.y - 56 * pulse); ctx.lineTo(t.x + 56 * pulse, t.y); ctx.lineTo(t.x, t.y + 56 * pulse); ctx.lineTo(t.x - 56 * pulse, t.y); ctx.closePath(); }
+    else ctx.arc(t.x, t.y, 52 * pulse, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.fillStyle = 'rgba(255,209,102,0.18)';
     ctx.beginPath(); ctx.arc(t.x, t.y, 52 * pulse, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#fff';
     ctx.font = '900 30px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(G.job.phase === 'pickup' ? 'P' : '$', t.x, t.y + 10);
+    ctx.fillText(isPickup ? 'P' : '$', t.x, t.y + 10);
+    if (pal.label) { ctx.font = '900 16px sans-serif'; ctx.fillText(isPickup ? 'PICKUP' : 'DROP OFF', t.x, t.y - 66); }
   }
   /* buildings */
   for (const b of buildings) {
@@ -3813,6 +4309,7 @@ function drawWorld() {
     }
     if (G.job) drawNavArrow();
   }
+  drawMini();
   for (const pt of G.particles) {
     ctx.globalAlpha = clamp(pt.life, 0, 1);
     ctx.fillStyle = pt.color;
@@ -4021,11 +4518,21 @@ function drawMinimap() {
   CONFIG.resprays.forEach(r => dot(r.x, r.y, '#c77dff', 4));
   dot(FERRY.main.x, FERRY.main.y, '#4cc9f0', 5);
   dot(FERRY.coral.x, FERRY.coral.y, '#4cc9f0', 5);
+  dot(BOAT.dock.x, BOAT.dock.y, '#4cc9f0', 5);
+  dot(BALLOON.launch.x, BALLOON.launch.y, '#f72585', 5);
+  dot(CAR_MEET.x, CAR_MEET.y, '#c77dff', 5);
   if (G.job) {
     const t = G.job.phase === 'pickup' ? G.job.pickup : G.job.drop;
-    dot(t.x, t.y, '#ffd166', 6 + Math.sin(G.time * 6) * 2);
+    const pal = markerPalette(save.settings.colourblind);
+    const pt = mapXY(t.x, t.y, S);
+    mm.fillStyle = G.job.phase === 'pickup' ? pal.pickup : pal.drop;
+    if (save.settings.colourblind && G.job.phase === 'pickup') mm.fillRect(pt[0] - 6, pt[1] - 6, 12, 12);
+    else if (save.settings.colourblind) { mm.beginPath(); mm.moveTo(pt[0], pt[1] - 8); mm.lineTo(pt[0] + 8, pt[1]); mm.lineTo(pt[0], pt[1] + 8); mm.lineTo(pt[0] - 8, pt[1]); mm.closePath(); mm.fill(); }
+    else dot(t.x, t.y, pal.drop, 6 + Math.sin(G.time * 6) * 2);
+    if (pal.label) { mm.fillStyle = '#fff'; mm.font = '900 10px sans-serif'; mm.fillText(G.job.phase === 'pickup' ? 'PICKUP' : 'DROP', pt[0], pt[1] - 11); }
   }
-  for (const cop of G.police) dot(cop.x, cop.y, Math.floor(G.time * 6) % 2 ? '#ff5964' : '#4cc9f0', 4);
+  const copPal = markerPalette(save.settings.colourblind);
+  for (const cop of G.police) dot(cop.x, cop.y, Math.floor(G.time * 6) % 2 ? copPal.policeA : copPal.policeB, 4);
   for (const cam of CAMERAS) if (save.camerasSeen.includes(cam.id)) dot(cam.x, cam.y, '#ff5964', 3);
   for (const zone of DRIFT_ZONES) dot(zone.x, zone.y, '#4cc9f0', 3);
   for (const biz of BUSINESSES) if (save.businesses[biz.id]) dot(biz.x, biz.y, '#06d6a0', 4);
@@ -4099,6 +4606,23 @@ function showTitle() {
     (loginAmt ? '<p class="tagline" style="color:#8be9c9">Daily cash +' + money(loginAmt) + ' banked.</p>' : '') +
     (offlineAmt ? '<p class="tagline" style="color:#8be9c9">Welcome back. Your businesses earned ' + money(offlineAmt) + ' while you were away, banked.</p>' : '') +
     '<p class="tagline" style="font-size:14px;color:' + fest.color + '">' + fest.name + ' week: ' + fest.desc + '. Find 5 festival tokens.</p>' +
+    (function () {
+      const news = newspaperForDate(dateKey(new Date()), {
+        festival: fest.name + ' week: ' + fest.desc,
+        challenge: 'Challenge of the day: ' + ((challengeById(save.challenges.board[0]) || {}).name || 'see the board'),
+        leader: ((legendRows(playerLegendScore(), weekNumber(new Date()))[0] || {}).name || 'Marina Sol') + ' leads the Legends table',
+        meet: 'Weekly car meet at Palm Avenues. Vex Marlowe scores ' + vexMeetScore(weekNumber(new Date())) + '/100 this week'
+      });
+      return '<div class="news" id="newspaper"><h3>' + news.masthead + '</h3>' +
+        '<p style="text-align:center"><b>' + news.date + '</b> &middot; Palmport and Coral Cay</p>' +
+        '<div class="headline">' + news.headline + '</div>' +
+        '<p><b>Weather:</b> ' + news.weather + '.</p>' +
+        '<p><b>Festival:</b> ' + news.festival + '.</p>' +
+        '<p><b>Today:</b> ' + news.challenge + '.</p>' +
+        '<p><b>Legends:</b> ' + news.leader + '.</p>' +
+        '<p><b>Car meet:</b> ' + news.meet + '.</p>' +
+        '<p><b>Driver tip:</b> ' + news.tip + '.</p></div>';
+    })() +
     (save.story.badge ? '<p class="tagline" style="font-size:14px;color:#f72585">Title badge: Legend of Palmport</p>' : '') +
     (save.prestige.tier > 0 ? '<p class="tagline" style="font-size:14px;color:#4cc9f0">Legend prestige tier ' + save.prestige.tier + ', job pay x' + prestigeMultiplier(save.prestige.tier).toFixed(2) + '</p>' : '') +
     '<p class="tagline" style="font-size:14px;color:#ffd166">' + (treasureAvailableToday() ? 'Daily treasure: ' + todaysTreasure().riddle + ' Dig at the X on the map.' : 'Daily treasure dug. Treasure streak day ' + save.treasure.streak + '.') + '</p>' +
@@ -4114,7 +4638,8 @@ function showTitle() {
     '<div class="rowbtns"><button class="bigbtn ghost" id="m-story">Story ' + save.story.completed.length + '/12</button>' +
     '<button class="bigbtn ghost" id="m-business">Businesses</button>' +
     '<button class="bigbtn ghost" id="m-legends">Legends</button>' +
-    '<button class="bigbtn ghost" id="m-races">Class races</button></div>' +
+    '<button class="bigbtn ghost" id="m-races">Class races</button>' +
+    '<button class="bigbtn ghost" id="m-carmeet">Car meet</button></div>' +
     '<p class="tagline" style="font-size:13px">Banked ' + money(save.cash) + ' &middot; Jobs done ' + save.stats.jobsDone + ' &middot; Respect ' + (save.respect || 0) + ' &middot; Golden palms ' + save.collectibles.length + '/15 &middot; Daily streak ' + save.daily.streak + '</p>' +
     '</div></div>';
   $('m-play').onclick = () => { AudioSys.init(); AudioSys.click(); startPlaying(); };
@@ -4129,6 +4654,7 @@ function showTitle() {
   $('m-business').onclick = () => { AudioSys.click(); showBusinesses('title'); };
   $('m-legends').onclick = () => { AudioSys.click(); showLegends('title'); };
   $('m-races').onclick = () => { AudioSys.click(); showRaces('title'); };
+  $('m-carmeet').onclick = () => { AudioSys.click(); showCarMeet('title'); };
 }
 function startPlaying() {
   if (!G.player) resetRun();
@@ -4463,6 +4989,15 @@ function showGarage(backTo) {
     '<h2 style="font-size:20px;margin-top:12px">Golden palms ' + save.collectibles.length + '/15</h2>' +
     '<div class="palmgrid">' + palmIcons + '</div>' +
     '<p class="helptext" style="font-size:13px;text-align:center">Fifteen golden palms hide around Palmport and Coral Cay. Each pays $250 unbanked, the last adds a $2,500 completion bonus.</p>' +
+    '<h2 style="font-size:20px;margin-top:12px">Rare tuning parts ' + save.rareParts.length + '/6</h2>' +
+    RARE_PARTS.map(part => {
+      const got = save.rareParts.includes(part.id);
+      return '<div class="ach' + (got ? ' got' : '') + '"><b>' + (got ? '★ ' : '☆ ') + part.name + '</b> - ' + part.desc + (got ? ' (active on every car)' : '. Earn: ' + part.feat + '.') + '</div>';
+    }).join('') +
+    '<h2 style="font-size:20px;margin-top:12px">Trophy shelf</h2>' +
+    (save.trophies.length ? save.trophies.slice().reverse().map(t =>
+      '<div class="ach got"><b>' + t.name + ' trophy</b> - car meet week ' + t.week + ', scored ' + t.score + '/100</div>').join('')
+      : '<p class="helptext" style="font-size:13px;text-align:center">No car meet trophies yet. Weekly judging at Palm Avenues against Vex Marlowe.</p>') +
     '<h2 style="font-size:20px;margin-top:12px">Achievements</h2>' + ach +
     '<button class="bigbtn" id="g-back">' + (backTo === 'title' ? 'BACK' : 'BACK TO DRIVING') + '</button>' +
     '</div></div>';
@@ -4606,6 +5141,12 @@ function showStats(backTo) {
     box(save.phantom.claimed ? 'OWNED' : save.phantom.clues.length + '/3 clues', 'PALMPORT PHANTOM') +
     box(save.prestige.tier + ' (pay x' + prestigeMultiplier(save.prestige.tier).toFixed(2) + ')', 'PRESTIGE TIER') +
     box(stationById(save.settings.radio).name, 'RADIO STATION') +
+    box((save.stats.boatWins || 0) + '/' + (save.stats.boatRaces || 0), 'REGATTA WINS / RACES') +
+    box(save.boat.bestSeconds ? save.boat.bestSeconds + 's' : 'none', 'REGATTA BEST TIME') +
+    box((save.stats.balloonBestRings || 0) + '/8', 'BALLOON BEST RINGS') +
+    box(save.rareParts.length + '/6', 'RARE PARTS') +
+    box(save.trophies.length, 'CAR MEET TROPHIES') +
+    box(save.stats.postersEscaped || 0, 'POSTER BOUNTIES CLAIMED') +
     '</div>' +
     '<h2 style="font-size:20px">District respect</h2>' +
     DISTRICTS.map(d => {
@@ -4615,6 +5156,10 @@ function showStats(backTo) {
       return '<div class="ach' + (lvl >= 1 ? ' got' : '') + '"><b>' + d.name + ' Lv' + lvl + '</b> - ' + pts + ' respect' +
         (next ? ', next level at ' + next : ', max level') + '. ' + d.perk + (lvl >= 1 ? ' (active)' : '') + '</div>';
     }).join('') +
+    '<h2 style="font-size:20px">Wanted poster gallery</h2>' +
+    (save.wantedPosters.length ? save.wantedPosters.slice().reverse().map(w =>
+      '<div class="ach got"><b>WANTED ' + w.stars + ' stars</b> - ' + w.car + ', plate ' + w.plate + ', bounty ' + money(w.bounty) + ' claimed ' + w.date + '</div>').join('')
+      : '<p class="helptext" style="font-size:13px;text-align:center">No escaped posters yet. Reach 4 stars, then lose the police to claim the bounty.</p>') +
     '<h2 style="font-size:20px">Golden palms</h2>' +
     '<div class="palmgrid">' + palmIcons + '</div>' + hints +
     '<button class="bigbtn" id="st-back">BACK</button>' +
@@ -4640,6 +5185,8 @@ function showSettings(backTo) {
     '<div class="setrow"><span>Mouse hold to steer</span><button class="toggle' + (s.pointerSteer ? ' on' : '') + '" id="s-pointer">' + (s.pointerSteer ? 'ON' : 'OFF') + '</button></div>' +
     '<div class="setrow"><span>Ghost best Hot Run</span><button class="toggle' + (s.ghost ? ' on' : '') + '" id="s-ghost">' + (s.ghost ? 'ON' : 'OFF') + '</button></div>' +
     '<div class="setrow"><span>Radio station (R in game)</span><button class="toggle on" id="s-radio">' + stationById(s.radio).name.toUpperCase() + '</button></div>' +
+    '<div class="setrow"><span>Gamepad (RT gas, LT brake, X drift, Y nitro, A interact, Start pause)</span><button class="toggle' + (s.gamepad ? ' on' : '') + '" id="s-gamepad">' + (s.gamepad ? 'ON' : 'OFF') + '</button></div>' +
+    '<div class="setrow"><span>Colourblind friendly markers (shapes and labels)</span><button class="toggle' + (s.colourblind ? ' on' : '') + '" id="s-colourblind">' + (s.colourblind ? 'ON' : 'OFF') + '</button></div>' +
     '<button class="bigbtn" id="s-back">BACK</button>' +
     '</div></div>';
   $('s-music').oninput = e => { s.music = e.target.value / 100; AudioSys.init(); AudioSys.applyVolumes(); persist(); };
@@ -4650,6 +5197,8 @@ function showSettings(backTo) {
   $('s-pointer').onclick = () => { s.pointerSteer = !s.pointerSteer; persist(); showSettings(backTo); };
   $('s-ghost').onclick = () => { s.ghost = !s.ghost; if (!s.ghost) G.ghostPlay = null; persist(); showSettings(backTo); };
   $('s-radio').onclick = () => { AudioSys.init(); switchRadioStation(); showSettings(backTo); };
+  $('s-gamepad').onclick = () => { s.gamepad = !s.gamepad; persist(); showSettings(backTo); };
+  $('s-colourblind').onclick = () => { s.colourblind = !s.colourblind; persist(); showSettings(backTo); };
   $('s-back').onclick = () => {
     AudioSys.click();
     if (backTo === 'title') showTitle();
@@ -4693,6 +5242,13 @@ function showHelp(backTo) {
     '<p><b>Rush hour:</b> every 4 minutes the streets pack for 75 seconds. Traffic is slower and heavier, job pay x1.3. Route choice matters.</p>' +
     '<p><b>Legend prestige:</b> after the story plus Legends number 1 or 250 respect, the pause menu offers prestige. Cash and cars reset to starter, upgrades and paints clear, businesses drop one level, achievements, palms, story and respect stay. Permanent job pay +25 percent per tier. Optional, never forced.</p>' +
     '<p><b>Radio:</b> Coastal Chill, Sunset Drive and Night Pursuit. Press R to switch station (R accepts a rival race first when challenged), or pick in Settings. DJ lines pop up on the radio feed.</p>' +
+    '<p><b>Regatta:</b> at the Coral Cay Beach Club dock, press E to enter the harbour boat race for $250 banked. Round 6 buoys against Marina, Theo and June. Prizes $1,500, $900, $500, $250 banked by position. Touch and gamepad steering work.</p>' +
+    '<p><b>Balloon tour:</b> launch field at Palm Avenues south. Collect 8 sky rings at $120 each in 150 seconds, land on the pad for $500 and 10 respect. Relaxing, no heat gain, police must be cool to launch.</p>' +
+    '<p><b>Car meet:</b> weekly judging at Palm Avenues against Vex Marlowe. Paint, underglow, plate, upgrades, rarity and rare parts score out of 100. Win $1,200 and the Gold Palm trophy. One prize entry per week, trophies live in the garage.</p>' +
+    '<p><b>Rare parts:</b> 6 named parts earned from feats, each a small permanent bonus to every car. See the garage parts shelf for feats and bonuses.</p>' +
+    '<p><b>Wanted poster:</b> at 4 stars a poster goes up with your car and plate. The bounty grows every second, escape to claim it unbanked, bust or respray loses it. Escaped posters are kept in Stats.</p>' +
+    '<p><b>Newspaper:</b> the Palmport Gazette on the title screen rotates daily with weather, festival, challenge, legends leader and a driver tip.</p>' +
+    '<p><b>Gamepad and colourblind:</b> standard gamepad mapping in Settings, RT gas, LT brake, X drift, Y nitro, A interact, Start pause, Back map, dpad menu focus. Colourblind mode swaps stars to diamonds with a WANTED count and job markers to labelled square and diamond shapes.</p>' +
     '<p><b>Keys:</b> WASD or arrows drive, Space drift, Shift nitro, E interact and dig and ferry, R accept rival race or switch radio, H horn and escort clear, F photo, C challenges, G map, M mute, P pause. Touch buttons appear on phones.</p>' +
     '</div>' +
     '<button class="bigbtn" id="h-back">BACK</button>' +
@@ -4749,7 +5305,8 @@ function showPause() {
     '<button class="bigbtn ghost" id="p-business">Businesses</button>' +
     '<button class="bigbtn ghost" id="p-legends">Legends</button>' +
     '<button class="bigbtn ghost" id="p-races">Class races</button>' +
-    '<button class="bigbtn ghost" id="p-prestige">Legend prestige</button></div>' +
+    '<button class="bigbtn ghost" id="p-prestige">Legend prestige</button>' +
+    '<button class="bigbtn ghost" id="p-carmeet">Car meet</button></div>' +
     '<button class="bigbtn ghost" id="p-quit">Quit to menu</button>' +
     '</div></div>';
   $('p-resume').onclick = () => { AudioSys.click(); hideScreen(); G.screen = 'playing'; };
@@ -4766,6 +5323,7 @@ function showPause() {
   $('p-legends').onclick = () => { AudioSys.click(); showLegends('playing'); };
   $('p-races').onclick = () => { AudioSys.click(); showRaces('playing'); };
   $('p-prestige').onclick = () => { AudioSys.click(); showPrestige(); };
+  $('p-carmeet').onclick = () => { AudioSys.click(); showCarMeet('playing'); };
   $('p-quit').onclick = () => { AudioSys.click(); AudioSys.silence(); persist(); showTitle(); };
 }
 function showBusted(lost, fine) {
@@ -4785,10 +5343,25 @@ function showBusted(lost, fine) {
 function updateHud() {
   $('cash').textContent = money(save.cash);
   $('unbanked').textContent = money(G.unbanked);
+  const pal = markerPalette(save.settings.colourblind);
   let stars = '';
-  for (let i = 0; i < 5; i++) stars += i < G.stars ? '★' : '<span class="off">★</span>';
+  for (let i = 0; i < 5; i++) {
+    const glyph = save.settings.colourblind ? (i < G.stars ? '◆' : '◇') : '★';
+    stars += i < G.stars ? '<span style="color:' + pal.star + '">' + glyph + '</span>'
+      : '<span class="off">' + glyph + '</span>';
+  }
+  if (save.settings.colourblind) stars += '<small style="display:block;font-size:10px;letter-spacing:2px">WANTED ' + G.stars + '/5</small>';
   $('starline').innerHTML = stars;
   $('heatbar').style.width = (G.heat / CONFIG.heatMax * 100) + '%';
+  $('heatbar').style.background = pal.heat;
+  const posterEl = $('poster');
+  if (G.poster) {
+    posterEl.classList.remove('hidden');
+    posterEl.innerHTML = '<h3>WANTED</h3><small>' + G.poster.car + '</small><small>PLATE ' + G.poster.plate + '</small>' +
+      '<div class="pstars">' + (save.settings.colourblind ? '◆'.repeat(G.poster.stars) : '★'.repeat(G.poster.stars)) + '</div>' +
+      '<small>BOUNTY FOR ESCAPE</small><div class="pbounty">' + money(bountyFor(G.poster.stars, G.poster.seconds)) + '</div>' +
+      '<small>Escape to claim, bust loses it</small>';
+  } else posterEl.classList.add('hidden');
   const cap = currentStats().nitroCapacity;
   $('nitrobar').style.width = clamp(G.nitro / cap * 100, 0, 100) + '%';
   const bw = $('bustwrap');
@@ -4882,6 +5455,9 @@ function toggleBigMap(force) {
     label(FERRY.main.x, FERRY.main.y, 'FERRY', '#4cc9f0');
     label(FERRY.coral.x, FERRY.coral.y, 'FERRY', '#4cc9f0');
     label(CORAL.beachClub.x, CORAL.beachClub.y, 'BEACH CLUB', '#06d6a0');
+    label(BOAT.dock.x, BOAT.dock.y, 'REGATTA', '#4cc9f0');
+    label(BALLOON.launch.x, BALLOON.launch.y, 'BALLOON', '#f72585');
+    label(CAR_MEET.x, CAR_MEET.y, 'CAR MEET', '#c77dff');
     label(CORAL.lighthouse.x, CORAL.lighthouse.y, 'LIGHTHOUSE', '#ffffff');
     dlabel(3450, 1725, 'coral', 'CORAL CAY');
     if (treasureAvailableToday()) { const spot = todaysTreasure(); label(spot.x, spot.y, 'TREASURE X', '#ffd166'); }
@@ -4956,18 +5532,60 @@ bindTouch('t-gas', 'gas'); bindTouch('t-brake', 'brake');
 bindTouch('t-hand', 'hand'); bindTouch('t-nitro', 'nitro');
 $('t-swap').addEventListener('click', () => interact());
 
+function pollGamepad() {
+  const pill = $('padpill');
+  if (!save.settings.gamepad || !navigator.getGamepads) { pill.classList.add('hidden'); return; }
+  const raw = Array.from(navigator.getGamepads()).find(g => g && g.connected);
+  const pad = gamepadInput(raw);
+  pill.classList.toggle('hidden', !pad.connected);
+  if (!pad.connected) { G.padPrev = {}; return; }
+  const edge = name => pad[name] && !G.padPrev[name];
+  if (edge('interact')) {
+    AudioSys.init();
+    if (G.screen === 'playing') interact();
+    else {
+      const focused = document.activeElement;
+      if (focused && focused.tagName === 'BUTTON' && root.contains(focused)) focused.click();
+      else { const first = root.querySelector('.bigbtn:not(:disabled)'); if (first) first.click(); }
+    }
+  }
+  if (edge('pause')) {
+    if (G.screen === 'playing') showPause();
+    else if (G.screen === 'paused') { hideScreen(); G.screen = 'playing'; }
+  }
+  if (edge('menu') && G.screen === 'playing') toggleBigMap();
+  if ((edge('up') || edge('down')) && G.screen !== 'playing') {
+    const btns = Array.from(root.querySelectorAll('button:not(:disabled)'));
+    if (btns.length) {
+      let i = btns.indexOf(document.activeElement);
+      i = edge('down') ? (i + 1) % btns.length : (i - 1 + btns.length) % btns.length;
+      btns[i].focus();
+    }
+  }
+  G.padPrev = { interact: pad.interact, pause: pad.pause, menu: pad.menu, up: pad.up, down: pad.down };
+}
+window.addEventListener('gamepadconnected', () => toast('Gamepad connected. RT gas, LT brake, X drift, Y nitro, A interact, Start pause.'));
+
 function step(dt) {
   G.time += dt;
+  pollGamepad();
   if (!save.settings.reducedMotion) G.tod += dt;
   if (G.bannerTimer > 0) { G.bannerTimer -= dt; if (G.bannerTimer <= 0) $('banner').style.opacity = '0'; }
   if (G.radioTimer > 0) { G.radioTimer -= dt; if (G.radioTimer <= 0) $('radio').style.opacity = '0'; }
   if (G.screen === 'playing' && G.player) {
     G.trafficHitCd -= dt; G.buildingHitCd -= dt; G.nearMissCd -= dt;
     G.playClock += dt;
+    G.partCheck -= dt;
+    if (G.partCheck <= 0) { G.partCheck = 1; checkRareParts(); }
+    let drive = { fSpeed: 0, offroad: false, usingNitro: false, drifting: false };
+    let nearestCop = 1e9;
+    if (G.mini) {
+      updateMini(dt);
+    } else {
     updateFerry(dt);
-    const drive = G.ferry.riding ? { fSpeed: 0, offroad: false, usingNitro: false, drifting: false } : updatePlayer(dt);
+    drive = G.ferry.riding ? { fSpeed: 0, offroad: false, usingNitro: false, drifting: false } : updatePlayer(dt);
     updateTraffic(dt);
-    const nearestCop = updateHeat(dt, drive);
+    nearestCop = updateHeat(dt, drive);
     if (G.screen === 'playing') {
       updatePolice(dt);
       updateJob(dt);
@@ -4994,6 +5612,7 @@ function step(dt) {
       updateDj(dt);
       if (G.festivalFlash > 0) G.festivalFlash -= dt;
     }
+    }
     if (G.tutorialStep === 1 && speedOf(G.player) > 120) {
       G.tutorialStep = 2;
       toast('Follow the gold arrow to your job marker.');
@@ -5003,7 +5622,8 @@ function step(dt) {
       setTimeout(() => toast('Bank job cash at the green GARAGE zone.'), 2600);
     }
     const look = save.settings.reducedMotion ? 0 : 0.32;
-    const tx = G.player.x + G.player.vx * look, ty = G.player.y + G.player.vy * look;
+    const focus = G.mini ? (G.mini.type === 'boat' ? G.mini.boat : G.mini.balloon) : G.player;
+    const tx = focus.x + focus.vx * look, ty = focus.y + focus.vy * look;
     G.cam.x += (tx - G.cam.x) * Math.min(1, dt * 4.2);
     G.cam.y += (ty - G.cam.y) * Math.min(1, dt * 4.2);
     G.cam.shake = Math.max(0, G.cam.shake - dt * 26);
@@ -5029,6 +5649,8 @@ function frame(ts) {
   drawWorld();
   if (!$('hud').classList.contains('hidden')) { drawMinimap(); updateHud(); }
 }
+
+function simPosterDemo() { for (let i = 0; i < 90; i++) step(1 / 60); G.keys = { w: true }; }
 
 /* ---------- Scripted autotest for headless verification ---------- */
 function runAutotest() {
@@ -5348,6 +5970,56 @@ function runAutotest() {
     const r4migrated = validateSave(JSON.parse('{"version":1,"cash":7777,"ownedCars":["buggy","gt"],"currentCar":"gt","stats":{"jobsDone":44},"story":{"completed":["ch12"],"badge":true}}'));
     check('round 3 save migrates to round 4', r4migrated.cash === 7777 && r4migrated.coral.visited === false && r4migrated.phantom.claimed === false &&
       r4migrated.prestige.tier === 0 && r4migrated.settings.radio === 'chill' && r4migrated.districtRespect.coral === 0, '');
+    /* Round 5 checks */
+    hideScreen(); G.screen = 'playing'; showHud(true);
+    G.heat = 0; G.stars = 0; G.police = []; G.job = null; G.poster = null;
+    save.cash = 5000;
+    const boatStarted = startBoatRace();
+    check('boat race starts with entry paid', boatStarted && G.mini && G.mini.type === 'boat' && save.cash === 5000 - BOAT.entry, 'cash ' + save.cash);
+    G.mini.boat.x = BOAT.buoys[0].x; G.mini.boat.y = BOAT.buoys[0].y;
+    sim(0.1, {});
+    check('boat buoy rounds', G.mini && G.mini.buoy === 1, 'buoy ' + (G.mini && G.mini.buoy));
+    const cashBeforeBoatPrize = save.cash;
+    G.mini.buoy = 5; G.mini.boat.x = BOAT.buoys[5].x; G.mini.boat.y = BOAT.buoys[5].y;
+    sim(0.1, {});
+    check('boat race finish pays prize', !G.mini && save.cash > cashBeforeBoatPrize && (save.stats.boatWins || 0) >= 1, 'cash ' + save.cash);
+    check('rare part from regatta win', save.rareParts.includes('harbourcooler'), save.rareParts.join(','));
+    const balloonStarted = startBalloon();
+    check('balloon tour starts', balloonStarted && G.mini && G.mini.type === 'balloon', '');
+    G.mini.balloon.x = BALLOON.rings[0].x; G.mini.balloon.y = BALLOON.rings[0].y; G.mini.balloon.vx = 0; G.mini.balloon.vy = 0;
+    sim(0.1, {});
+    check('balloon ring collects', G.mini && G.mini.rings[0].got, '');
+    for (const ring of G.mini.rings) ring.got = true;
+    G.mini.balloon.x = BALLOON.launch.x; G.mini.balloon.y = BALLOON.launch.y; G.mini.balloon.vx = 0; G.mini.balloon.vy = 0;
+    const unbankedBeforeBalloon = G.unbanked;
+    sim(0.1, {});
+    check('balloon landing pays rings and finish', !G.mini && G.unbanked >= unbankedBeforeBalloon + 8 * BALLOON.ringCash + BALLOON.finishCash, 'unbanked ' + G.unbanked);
+    save.carMeet = { week: -1, score: 0, place: 0 };
+    showCarMeet('playing');
+    check('car meet judging renders breakdown', root.innerHTML.includes('Palm Avenues Car Meet') && root.innerHTML.includes('VEX MARLOWE') && !!$('cm-enter'), '');
+    const cashBeforeMeet = save.cash;
+    $('cm-enter').click();
+    check('car meet entry judged and trophy saved', save.carMeet.week === weekNumber(new Date()) && save.trophies.length >= 1 && save.cash > cashBeforeMeet, 'score ' + save.carMeet.score + ' place ' + save.carMeet.place);
+    hideScreen(); G.screen = 'playing'; showHud(true);
+    G.heat = 0; G.stars = 0; G.police = []; G.poster = null;
+    G.player.x = 1050; G.player.y = 1500; G.player.vx = 0; G.player.vy = 0;
+    addHeat(360, true);
+    sim(0.3, {});
+    updateHud();
+    check('wanted poster appears at 4 stars', G.stars >= 4 && !!G.poster && !$('poster').classList.contains('hidden') && $('poster').innerHTML.includes('WANTED'), 'stars ' + G.stars);
+    const unbankedBeforePoster = G.unbanked;
+    G.police = []; G.heat = 1; G.unseenTimer = 99;
+    sim(0.5, {});
+    check('poster bounty claimed on escape', !G.poster && G.unbanked > unbankedBeforePoster && save.wantedPosters.length >= 1, 'unbanked ' + G.unbanked);
+    showTitle();
+    check('newspaper renders on title', !!$('newspaper') && $('newspaper').innerHTML.includes('PALMPORT GAZETTE'), '');
+    const padCheck = gamepadInput({ axes: [0.8], buttons: Array.from({ length: 16 }, (v, i) => ({ pressed: i === 7 || i === 2 || i === 0 || i === 9, value: i === 7 ? 1 : 0 })) });
+    check('gamepad mapping logic', padCheck.steer === 0.8 && padCheck.gas && padCheck.hand && padCheck.interact && padCheck.pause, JSON.stringify(padCheck));
+    check('colourblind palette shapes', markerPalette(true).pickupShape === 'square' && markerPalette(true).dropShape === 'diamond' && markerPalette(false).pickupShape === 'circle', '');
+    const r5migrated = validateSave(JSON.parse('{"version":1,"cash":4321,"ownedCars":["buggy","gt"],"currentCar":"gt","stats":{"jobsDone":50}}'));
+    check('round 4 save migrates to round 5', r5migrated.cash === 4321 && r5migrated.rareParts.length === 0 && r5migrated.trophies.length === 0 &&
+      r5migrated.settings.gamepad === true && r5migrated.settings.colourblind === false && r5migrated.carMeet.week === -1, '');
+    hideScreen(); G.screen = 'playing'; showHud(true);
     persist();
     check('save persisted', !!localStorage.getItem(SAVE_KEY), '');
     const corrupted = validateSave(JSON.parse('{"version":1,"cash":"oops","ownedCars":["nope"]}'));
@@ -5371,7 +6043,7 @@ if (new URLSearchParams(location.search).get('autotest') === '1') {
   setTimeout(runAutotest, 350);
 }
 const demoParam = new URLSearchParams(location.search).get('demo');
-if (['garage', 'offers', 'stats', 'challenges', 'crew', 'rain', 'bridge', 'photo', 'story', 'business', 'legends', 'races', 'boss', 'coral', 'prestige'].includes(demoParam)) {
+if (['garage', 'offers', 'stats', 'challenges', 'crew', 'rain', 'bridge', 'photo', 'story', 'business', 'legends', 'races', 'boss', 'coral', 'prestige', 'boat', 'balloon', 'carmeet', 'poster'].includes(demoParam)) {
   setTimeout(() => {
     if (demoParam === 'garage') showGarage('title');
     else if (demoParam === 'stats') showStats('title');
@@ -5387,6 +6059,10 @@ if (['garage', 'offers', 'stats', 'challenges', 'crew', 'rain', 'bridge', 'photo
     else if (demoParam === 'boss') { hideScreen(); G.screen = 'playing'; showHud(true); G.player.x = 1050; G.player.y = 1500; G.player.angle = -Math.PI / 2; save.boss.cooldownUntil = 0; startBossPursuit(); G.keys = { w: true }; }
     else if (demoParam === 'coral') { hideScreen(); G.screen = 'playing'; showHud(true); save.coral.visited = true; G.player.x = 3450; G.player.y = 1485; G.player.angle = -Math.PI / 2; G.cam.x = G.player.x; G.cam.y = G.player.y; spawnTraffic(); banner('CORAL CAY', 'Beach club, lighthouse, island jobs and five golden palms.'); }
     else if (demoParam === 'prestige') { hideScreen(); G.screen = 'playing'; showHud(true); showPrestige(); }
+    else if (demoParam === 'boat') { hideScreen(); G.screen = 'playing'; showHud(true); save.cash = 5000; G.player.x = BOAT.dock.x; G.player.y = BOAT.dock.y; startBoatRace(); G.keys = { w: true }; }
+    else if (demoParam === 'balloon') { hideScreen(); G.screen = 'playing'; showHud(true); startBalloon(); if (G.mini) { G.mini.balloon.x = 1500; G.mini.balloon.y = 1650; G.mini.rings[0].got = true; G.mini.rings[1].got = true; G.cam.x = 1500; G.cam.y = 1650; } G.keys = { w: true }; }
+    else if (demoParam === 'carmeet') { save.cash = 9000; save.custom.underglow = 'gold'; save.custom.ownedUnderglow = ['none', 'gold']; save.custom.plate = 'LEGEND'; showCarMeet('title'); }
+    else if (demoParam === 'poster') { hideScreen(); G.screen = 'playing'; showHud(true); G.player.x = 1050; G.player.y = 1500; addHeat(360, true); simPosterDemo(); }
     else { startPlaying(); showOffers(); }
   }, 300);
 }
