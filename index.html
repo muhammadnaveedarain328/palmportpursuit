@@ -79,6 +79,7 @@
   .tagline { margin: 10px 0 4px; font-size: clamp(14px, 3.4vw, 18px); color: #dbe7ff; font-weight: 600; }
   h2 { color: #ffd166; font-size: 26px; margin-bottom: 10px; letter-spacing: .5px; }
   .bigbtn { display: block; width: min(340px, 88%); margin: 10px auto; padding: 15px 20px; font-size: 20px; font-weight: 900; letter-spacing: .5px; color: #14213d; background: linear-gradient(180deg,#ffe29a,#ffd166); border-radius: 16px; box-shadow: 0 6px 0 #c75146, 0 12px 24px rgba(0,0,0,.4); }
+  .bigbtn:disabled { opacity: .45; cursor: default; box-shadow: none; }
   .bigbtn:active { transform: translateY(3px); box-shadow: 0 3px 0 #c75146; }
   .bigbtn.alt { background: linear-gradient(180deg,#b8f4de,#8be9c9); box-shadow: 0 6px 0 #1b7f6b, 0 12px 24px rgba(0,0,0,.4); }
   .bigbtn.ghost { background: rgba(255,255,255,.12); color: #fff; box-shadow: none; border: 2px solid rgba(255,255,255,.4); font-size: 16px; padding: 11px 16px; }
@@ -122,7 +123,7 @@
     #jobinfo { bottom: 176px; max-width: 46vw; font-size: 13px; }
     #nitrowrap { bottom: 158px; }
     .pill { font-size: 13px; padding: 5px 9px; }
-    #stars { font-size: 17px; min-width: 118px; }
+    #stars { font-size: 15px; min-width: 100px; }
     #combo { top: 392px; font-size: 16px; }
     #banner { top: 292px; font-size: 17px; padding: 10px 14px; }
     #radio { top: 198px; font-size: 12px; }
@@ -227,7 +228,8 @@ const CARS = [
   { id: 'coupe',    name: 'Sunset Coupe',    price: 5500,  top: 405, accel: 295, grip: 1.08, armour: 1.0, heat: 1.15, color: '#ef476f' },
   { id: 'roadster', name: 'Coral Roadster',  price: 9500,  top: 440, accel: 330, grip: 1.14, armour: 0.9, heat: 1.25, color: '#ff7b54' },
   { id: 'night',    name: 'Night Interceptor', price: 16000, top: 475, accel: 365, grip: 1.10, armour: 1.3, heat: 1.10, color: '#3a3f6b' },
-  { id: 'gt',       name: 'Golden GT',       price: 28000, top: 515, accel: 410, grip: 1.16, armour: 1.1, heat: 1.35, color: '#e9c46a' }
+  { id: 'gt',       name: 'Golden GT',       price: 28000, top: 515, accel: 410, grip: 1.16, armour: 1.1, heat: 1.35, color: '#e9c46a' },
+  { id: 'phantom',  name: 'Palmport Phantom', price: 0,    top: 545, accel: 445, grip: 1.20, armour: 1.2, heat: 1.45, color: '#1d3557', legendary: true }
 ];
 const UPGRADES = [
   { id: 'engine', name: 'Engine', base: 220, desc: 'Top speed and acceleration' },
@@ -285,7 +287,12 @@ const COLLECTIBLES = [
   { id: 'palm7', x: 600, y: 600, hint: 'Quiet block, north west centre' },
   { id: 'palm8', x: 1800, y: 600, hint: 'Hill suburb, west edge' },
   { id: 'palm9', x: 600, y: 1800, hint: 'South west blocks' },
-  { id: 'palm10', x: 1500, y: 1500, hint: 'Centre south blocks' }
+  { id: 'palm10', x: 1500, y: 1500, hint: 'Centre south blocks' },
+  { id: 'palm11', x: 2910, y: 540, hint: 'Coral Cay, ferry beach north' },
+  { id: 'palm12', x: 3990, y: 540, hint: 'Coral Cay, lighthouse rocks' },
+  { id: 'palm13', x: 3450, y: 1275, hint: 'Coral Cay, beach club garden' },
+  { id: 'palm14', x: 2910, y: 2160, hint: 'Coral Cay, south west shore' },
+  { id: 'palm15', x: 3990, y: 2160, hint: 'Coral Cay, south east point' }
 ];
 const COLLECTIBLE_CASH = 250;
 const COLLECTIBLE_COMPLETION = 2500;
@@ -308,7 +315,7 @@ const ACHIEVEMENTS = [
   { id: 'dailydriver', name: 'Daily Driver', desc: 'Reach a 3 day daily streak' },
   { id: 'fullgarage', name: 'Full Garage', desc: 'Own 4 cars' },
   { id: 'comboking', name: 'Combo King', desc: 'Reach a 10 chain stunt combo' },
-  { id: 'goldenpalms', name: 'Golden Palms', desc: 'Find all 10 hidden golden palms' },
+  { id: 'goldenpalms', name: 'Golden Palms', desc: 'Find all 15 hidden golden palms' },
   { id: 'rivalrespect', name: 'Rival Respect', desc: 'Beat Vex Marlowe in a checkpoint race' },
   { id: 'smoothvip', name: 'Smooth Operator', desc: 'Finish a VIP fare with no crashes' },
   { id: 'challengestar', name: 'Challenge Star', desc: 'Claim 3 board challenges' },
@@ -318,8 +325,13 @@ const ACHIEVEMENTS = [
   { id: 'storylegend', name: 'Legend of Palmport', desc: 'Finish all 12 story chapters' },
   { id: 'bossescape', name: 'Chief Escaped', desc: 'Escape Chief Dario Venn in a boss pursuit' },
   { id: 'driftgold', name: 'Drift Gold', desc: 'Earn a gold medal in any drift zone' },
-  { id: 'tycoon', name: 'Palmport Tycoon', desc: 'Own all 4 businesses' },
-  { id: 'legendtop', name: 'Top Legend', desc: 'Reach number 1 on the Palmport Legends table' }
+  { id: 'tycoon', name: 'Palmport Tycoon', desc: 'Own all 5 businesses' },
+  { id: 'legendtop', name: 'Top Legend', desc: 'Reach number 1 on the Palmport Legends table' },
+  { id: 'islandhopper', name: 'Island Hopper', desc: 'Ride the ferry to Coral Cay' },
+  { id: 'phantomowner', name: 'Phantom Owner', desc: 'Claim the legendary Palmport Phantom' },
+  { id: 'escorthero', name: 'Clear Route Hero', desc: 'Finish an escort clear route event' },
+  { id: 'treasurehunter', name: 'Treasure Hunter', desc: 'Dig up 3 daily treasures' },
+  { id: 'prestigelegend', name: 'Prestige Legend', desc: 'Take Legend prestige once' }
 ];
 
 /* Pure logic, also exercised by the node tests. */
@@ -512,10 +524,12 @@ const DISTRICTS = [
   { id: 'market', name: 'Old Market', perk: 'Market alley shortcut is highlighted on the map' },
   { id: 'docks', name: 'Bluewater Docks', perk: 'Delivery and Fragile pay 15 percent more at the docks' },
   { id: 'hill', name: 'Hill Suburb', perk: 'Nitro refills 50 percent faster in the hills' },
-  { id: 'avenues', name: 'Palm Avenues', perk: 'Fare and VIP pay 10 percent more on the avenues' }
+  { id: 'avenues', name: 'Palm Avenues', perk: 'Fare and VIP pay 10 percent more on the avenues' },
+  { id: 'coral', name: 'Coral Cay', perk: 'Ferry rides half price, island jobs pay 10 percent more' }
 ];
 const DISTRICT_LEVELS = [30, 80, 150];
 function districtAt(x, y) {
+  if (x >= 2700) return 'coral';
   if (x < 450) return 'beach';
   if (x >= 900 && x <= 1500 && y >= 900 && y <= 1500) return 'market';
   if (x >= 1650 && y >= 1650) return 'docks';
@@ -531,6 +545,7 @@ function districtPayMultiplier(districtId, jobType, level) {
   if (level < 1) return 1;
   if (districtId === 'docks' && (jobType === 'delivery' || jobType === 'fragile')) return 1.15;
   if (districtId === 'avenues' && (jobType === 'fare' || jobType === 'vip')) return 1.1;
+  if (districtId === 'coral') return 1.1;
   return 1;
 }
 function districtHeatDecayMultiplier(districtId, level) {
@@ -649,7 +664,8 @@ const DRIFT_ZONES = [
   { id: 'drift-market', name: 'Market Loop', x: 1050, y: 1050, r: 200, targets: [350, 800, 1400] },
   { id: 'drift-docks', name: 'Dock Yard Slide', x: 1950, y: 1950, r: 210, targets: [400, 900, 1500] },
   { id: 'drift-hill', name: 'Hill Hairpins', x: 1950, y: 450, r: 200, targets: [450, 1000, 1700] },
-  { id: 'drift-avenues', name: 'Palm Avenue S', x: 750, y: 1950, r: 200, targets: [300, 750, 1300] }
+  { id: 'drift-avenues', name: 'Palm Avenue S', x: 750, y: 1950, r: 200, targets: [300, 750, 1300] },
+  { id: 'drift-coral', name: 'Coral Cay Loop', x: 3450, y: 1050, r: 210, targets: [350, 850, 1500] }
 ];
 const DRIFT_MEDAL_PAY = [0, 200, 400, 800];
 function driftMedal(score, zone) {
@@ -668,7 +684,8 @@ const BUSINESSES = [
   { id: 'kiosk', name: 'Sunshore Beach Kiosk', x: 300, y: 1050, price: 2500, income: 45, upgradePrice: 1800 },
   { id: 'stall', name: 'Old Market Stall', x: 900, y: 900, price: 4500, income: 80, upgradePrice: 3200 },
   { id: 'carwash', name: 'Palm Avenue Car Wash', x: 750, y: 1650, price: 8000, income: 140, upgradePrice: 5600 },
-  { id: 'warehouse', name: 'Bluewater Warehouse Share', x: 2100, y: 1800, price: 14000, income: 240, upgradePrice: 9800 }
+  { id: 'warehouse', name: 'Bluewater Warehouse Share', x: 2100, y: 1800, price: 14000, income: 240, upgradePrice: 9800 },
+  { id: 'beachclub', name: 'Coral Cay Beach Club', x: 3450, y: 1275, price: 20000, income: 330, upgradePrice: 14000 }
 ];
 const BUSINESS = { tickSeconds: 180, upgradeMult: 1.8, offlineRate: 0.5, offlineCapSeconds: 28800 };
 function businessIncome(biz, upgraded) {
@@ -740,7 +757,7 @@ function festivalPayMultiplier(festival, dropDistrict) {
 const CAR_CLASSES = [
   { id: 'compact', name: 'Compact Class', cars: ['buggy', 'cab', 'van'], basePay: 400 },
   { id: 'sport', name: 'Sport Class', cars: ['pickup', 'coupe', 'roadster'], basePay: 700 },
-  { id: 'elite', name: 'Elite Class', cars: ['night', 'gt'], basePay: 1100 }
+  { id: 'elite', name: 'Elite Class', cars: ['night', 'gt', 'phantom'], basePay: 1100 }
 ];
 const CLASS_RACES = [
   { id: 'race-compact', classId: 'compact', name: 'Beach to Market Sprint', from: { x: 150, y: 1950 }, to: { x: 1050, y: 1050 }, par: 42 },
@@ -757,15 +774,138 @@ function classRacePay(classId, secondsLeft) {
   return Math.min(cls.basePay * 2, cls.basePay + Math.round(secondsLeft) * 12);
 }
 
+/* Enhancement round 4 systems, exact numbers.
+   Coral Cay: second island east of Palmport, world x 2850 to 4050,
+   y 450 to 2250. Roads x 3000, 3300, 3600, 3900 and y 600, 1050,
+   1500, 1950. Ferry from Palmport docks (2250, 1950) to Coral Cay
+   ferry beach (3000, 1950), 150 cash each way, 3 second ride, heat
+   carries over, police presence one unit lower on the island.
+   District respect level 1 on Coral Cay halves the ferry price.
+   Three island job drop points, five golden palms (15 total), one
+   drift zone, one business (Coral Cay Beach Club). */
+const CORAL = { x0: 2850, y0: 450, x1: 4050, y1: 2250, roadsX: [3000, 3300, 3600, 3900], roadsY: [600, 1050, 1500, 1950],
+  lighthouse: { x: 3900, y: 600 }, beachClub: { x: 3450, y: 1275 } };
+const FERRY = { cost: 150, rideSeconds: 3, main: { x: 2250, y: 1950, r: 95 }, coral: { x: 3000, y: 1950, r: 95 } };
+const CORAL_DROPS = [
+  { x: 3000, y: 600, name: 'Ferry Beach' },
+  { x: 3600, y: 1050, name: 'Beach Club Gate' },
+  { x: 3900, y: 1950, name: 'South Point' }
+];
+function areaAt(x, y) { return x >= 2700 ? 'coral' : 'main'; }
+function ferryCost(coralRespectLevel) { return coralRespectLevel >= 1 ? Math.round(FERRY.cost / 2) : FERRY.cost; }
+function ferryDestination(fromArea) { return fromArea === 'coral' ? 'main' : 'coral'; }
+function policeWantCount(stars, area) {
+  const base = CONFIG.policeCount[stars] || 0;
+  return area === 'coral' ? Math.max(0, base - 1) : base;
+}
+/* Legendary car: Palmport Phantom, ninth car. After story chapter 12,
+   find 3 hidden clue markers across both islands, then a timed
+   delivery (90 s) to the Coral Cay Beach Club claims it. Unique
+   stats: top 545, accel 445, grip 1.20, armour 1.2, heat 1.45. */
+const CLUES = [
+  { id: 'clue1', x: 150, y: 2250, hint: 'Where the beach road ends, an old driver left a brass key tag.' },
+  { id: 'clue2', x: 2250, y: 150, hint: 'Hill suburb lookout. A faded map points across the water.' },
+  { id: 'clue3', x: 3900, y: 600, hint: 'Coral Cay lighthouse rocks. The last clue smells of sea salt.' }
+];
+const PHANTOM_RUN = { seconds: 90, drop: { x: 3450, y: 1275 } };
+function clueChainReady(storyCompleted, cluesFound) {
+  return Array.isArray(storyCompleted) && storyCompleted.includes('ch12') &&
+    Array.isArray(cluesFound) && CLUES.every(c => cluesFound.includes(c.id));
+}
+/* Escort clear route: an ambulance or fire truck needs the road.
+   Honk near blocking traffic to clear 3 blockers inside 75 s.
+   Pay 600 unbanked plus 15 respect, soft fail pays nothing. */
+const ESCORT = { firstDelay: 90, interval: 210, seconds: 75, blockers: 3, cash: 600, respect: 15, honkRadius: 190 };
+function escortReward(cleared, needed) {
+  return cleared >= needed ? { cash: ESCORT.cash, respect: ESCORT.respect } : { cash: 0, respect: 0 };
+}
+/* Daily treasure: one riddle spot per calendar day, seeded by date.
+   Digging pays by streak: 400, 550, 750, 1000 then 1000, plus a
+   paint unlock note every third dig. One dig per day. */
+const TREASURE_SPOTS = [
+  { id: 't-lighthouse', x: 240, y: 240, riddle: 'I blink over the harbour and never sleep. Dig where my shadow falls at dawn.', place: 'Palmport lighthouse' },
+  { id: 't-market', x: 1200, y: 1200, riddle: 'Four stalls, one cross, a thousand bargains. The middle remembers old coins.', place: 'Market alley crossing' },
+  { id: 't-docks', x: 2100, y: 2055, riddle: 'Cranes bow to the tide and containers keep secrets. Follow the dock lane east.', place: 'Dock lane' },
+  { id: 't-hill', x: 2250, y: 450, riddle: 'The hill sees both sunrise and sirens. Dig at the highest quiet corner.', place: 'Hill suburb lookout' },
+  { id: 't-beach', x: 150, y: 1050, riddle: 'Golden hour kisses the sand first here. A palm guards the spot.', place: 'Sunshore beach road' },
+  { id: 't-coralclub', x: 3450, y: 1425, riddle: 'Across the water, music drifts from the club garden. Dig where the palms lean in.', place: 'Coral Cay Beach Club garden' },
+  { id: 't-corallight', x: 3825, y: 675, riddle: 'A second light watches a smaller shore. Its rocks hide yesterday gold.', place: 'Coral Cay lighthouse rocks' },
+  { id: 't-garage', x: 1350, y: 1920, riddle: 'Every legend banks somewhere. North of the garage, the pavement hums.', place: 'North of the garage' }
+];
+function treasureForDate(dateKeyStr) {
+  let h = 2166136261;
+  const str = String(dateKeyStr || '');
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return TREASURE_SPOTS[Math.abs(h) % TREASURE_SPOTS.length];
+}
+function treasureReward(streak) {
+  const table = [400, 550, 750, 1000];
+  return table[Math.min(Math.max(1, streak) - 1, table.length - 1)];
+}
+/* Rush hour: 240 s cycle, rush runs 75 s starting at 120 s into the
+   cycle. Traffic target 22 on Palmport (14 normal, 6 Coral Cay),
+   traffic speed x0.72, job pay x1.3 during rush. */
+const RUSH = { cycle: 240, startAt: 120, duration: 75, trafficMain: 22, trafficNormal: 14, trafficCoral: 6, trafficSpeed: 0.72, jobPay: 1.3 };
+function rushStateAt(playClock) {
+  const c = ((playClock % RUSH.cycle) + RUSH.cycle) % RUSH.cycle;
+  const active = c >= RUSH.startAt && c < RUSH.startAt + RUSH.duration;
+  return { active, secondsLeft: active ? Math.ceil(RUSH.startAt + RUSH.duration - c) : 0,
+    trafficTarget: active ? RUSH.trafficMain : RUSH.trafficNormal,
+    trafficSpeed: active ? RUSH.trafficSpeed : 1, jobPay: active ? RUSH.jobPay : 1 };
+}
+/* Legend prestige: story complete plus Legends number 1 or respect
+   250 plus. Resets banked cash to start cash, cars to the starter
+   (Phantom clue chain resets too), upgrades and paints cleared,
+   businesses drop one level. Keeps achievements, collectibles,
+   crew, district respect, story, stats and respect. Each tier adds
+   a permanent job pay multiplier of plus 25 percent. Never forced. */
+const PRESTIGE = { respectNeeded: 250, payPerTier: 0.25 };
+function prestigeEligible(storyCompleted, respect, legendRank) {
+  const storyDone = Array.isArray(storyCompleted) && storyCompleted.includes('ch12');
+  return storyDone && ((respect || 0) >= PRESTIGE.respectNeeded || legendRank === 1);
+}
+function prestigeMultiplier(tier) { return 1 + PRESTIGE.payPerTier * Math.max(0, tier || 0); }
+function prestigeResetFields(businesses) {
+  const biz = {};
+  for (const b of BUSINESSES) {
+    const lvl = (businesses || {})[b.id] || 0;
+    if (lvl > 0) biz[b.id] = Math.max(1, lvl - 1);
+  }
+  return { cash: CONFIG.startCash, ownedCars: ['buggy'], currentCar: 'buggy',
+    upgrades: {}, paints: {}, ownedPaints: {}, businesses: biz,
+    phantom: { clues: [], claimed: false } };
+}
+/* Radio stations: three generated loops, R key or Settings to switch.
+   Each has its own chords, melody, tempo and DJ lines. */
+const RADIO_STATIONS = [
+  { id: 'chill', name: 'Coastal Chill', tempo: 2400, wave: 'triangle',
+    chords: [[261.6, 329.6, 392.0], [220.0, 261.6, 329.6], [174.6, 220.0, 261.6], [196.0, 246.9, 293.7]],
+    melody: [523.3, 587.3, 659.3, 784.0, 659.3, 587.3],
+    dj: ['Coastal Chill, golden hour all day in Palmport.', 'DJ Marina here, smooth roads and salty air.'] },
+  { id: 'sunset', name: 'Sunset Drive', tempo: 1900, wave: 'sine',
+    chords: [[293.7, 370.0, 440.0], [246.9, 293.7, 370.0], [220.0, 277.2, 329.6], [261.6, 329.6, 392.0]],
+    melody: [587.3, 659.3, 739.99, 880.0, 739.99, 659.3],
+    dj: ['Sunset Drive, windows down, Palm Avenue calling.', 'That was the harbour breeze in musical form.'] },
+  { id: 'night', name: 'Night Pursuit', tempo: 1450, wave: 'sawtooth',
+    chords: [[220.0, 261.6, 311.1], [196.0, 233.1, 293.7], [174.6, 220.0, 261.6], [164.8, 196.0, 246.9]],
+    melody: [440.0, 523.3, 622.3, 523.3, 466.2, 415.3],
+    dj: ['Night Pursuit, drive clean, the chief is listening.', 'Blue lights behind you? This track is for you.'] }
+];
+function stationById(id) { return RADIO_STATIONS.find(s => s.id === id) || RADIO_STATIONS[0]; }
+function nextStation(id) {
+  const i = RADIO_STATIONS.findIndex(s => s.id === id);
+  return RADIO_STATIONS[(i + 1) % RADIO_STATIONS.length];
+}
+
 function defaultSave() {
   return {
     version: 1, cash: CONFIG.startCash, ownedCars: ['buggy'], currentCar: 'buggy',
     upgrades: {}, paints: {}, ownedPaints: {},
-    stats: { jobsDone: 0, faresDone: 0, nearMisses: 0, totalBanked: 0, busts: 0, escapes: 0, bestCombo: 0, longestEscapeSec: 0, rivalWins: 0, rivalLosses: 0, bossEscapes: 0, classRaceWins: 0, cameraFlashes: 0 },
+    stats: { jobsDone: 0, faresDone: 0, nearMisses: 0, totalBanked: 0, busts: 0, escapes: 0, bestCombo: 0, longestEscapeSec: 0, rivalWins: 0, rivalLosses: 0, bossEscapes: 0, classRaceWins: 0, cameraFlashes: 0, escorts: 0, treasures: 0, ferryTrips: 0 },
     collectibles: [], respect: 0,
     challenges: { board: defaultChallengeBoard(), progress: {}, completed: 0 },
     crew: [], crewFreeResprayDate: null,
-    districtRespect: { beach: 0, market: 0, docks: 0, hill: 0, avenues: 0 },
+    districtRespect: { beach: 0, market: 0, docks: 0, hill: 0, avenues: 0, coral: 0 },
     ghost: null,
     custom: { underglow: 'none', ownedUnderglow: ['none'], horn: 'classic', ownedHorns: ['classic'], plate: 'PALM 1' },
     achievements: [],
@@ -775,8 +915,12 @@ function defaultSave() {
     driftBest: {}, driftMedals: {},
     businesses: {}, businessLastSeen: 0,
     festival: { week: -1, found: [] },
+    coral: { visited: false },
+    phantom: { clues: [], claimed: false },
+    treasure: { lastDate: null, streak: 0, total: 0 },
+    prestige: { tier: 0 },
     daily: { streak: 0, lastClaimed: null, loginClaimed: null },
-    settings: { music: 0.6, sfx: 0.8, reducedMotion: false, steeringAssist: true, touchScheme: 'buttons', pointerSteer: false, ghost: true },
+    settings: { music: 0.6, sfx: 0.8, reducedMotion: false, steeringAssist: true, touchScheme: 'buttons', pointerSteer: false, ghost: true, radio: 'chill' },
     tutorialSeen: false
   };
 }
@@ -829,6 +973,7 @@ function validateSave(raw) {
     d.settings.touchScheme = s.touchScheme === 'drag' ? 'drag' : 'buttons';
     d.settings.pointerSteer = !!s.pointerSteer;
     d.settings.ghost = s.ghost !== false;
+    d.settings.radio = stationById(s.radio).id;
   }
   if (raw.challenges && typeof raw.challenges === 'object') {
     const ch = raw.challenges;
@@ -904,11 +1049,26 @@ function validateSave(raw) {
       d.festival.found = Array.from(new Set(raw.festival.found.filter(id => FESTIVAL_TOKENS.some(t => t.id === id))));
     }
   }
+  if (raw.coral && typeof raw.coral === 'object') d.coral.visited = !!raw.coral.visited;
+  if (raw.phantom && typeof raw.phantom === 'object') {
+    if (Array.isArray(raw.phantom.clues)) {
+      d.phantom.clues = Array.from(new Set(raw.phantom.clues.filter(id => CLUES.some(c => c.id === id))));
+    }
+    d.phantom.claimed = !!raw.phantom.claimed;
+  }
+  if (raw.treasure && typeof raw.treasure === 'object') {
+    d.treasure.lastDate = typeof raw.treasure.lastDate === 'string' ? raw.treasure.lastDate : null;
+    d.treasure.streak = Math.floor(num(raw.treasure.streak, 0));
+    d.treasure.total = Math.floor(num(raw.treasure.total, 0));
+  }
+  if (raw.prestige && typeof raw.prestige === 'object') {
+    d.prestige.tier = Math.min(20, Math.floor(num(raw.prestige.tier, 0)));
+  }
   d.tutorialSeen = !!raw.tutorialSeen;
   return d;
 }
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { CONFIG, CARS, UPGRADES, PAINTS, JOB_TYPES, ACHIEVEMENTS, COMBO, RAMPS, EVENTS, EVENT_FIRST_DELAY, EVENT_GAP, RIVAL, COLLECTIBLES, COLLECTIBLE_CASH, COLLECTIBLE_COMPLETION, RADIO_LINES, starsForHeat, upgradeCost, carStats, jobTimer, jobReward, resprayCost, bustFine, dailyReward, loginCash, dateKey, dayDiff, nextStreak, dailyRoute, comboMultiplier, comboCash, airCash, comboMilestone, eventPayMultiplier, eventHeatDecayMultiplier, rivalTopSpeed, rivalReward, rivalRespect, collectibleReward, chainMultiplier, chainMilestoneBonus, specialJobBonus, duskFactor, CHALLENGES, challengeById, defaultChallengeBoard, refillChallengeBoard, WEATHER, rainDuration, weatherModifiers, BRIDGE, bridgeStateAt, TRAIN, trainStateAt, CREW, crewBonuses, DISTRICTS, DISTRICT_LEVELS, districtAt, districtLevel, districtPayMultiplier, districtHeatDecayMultiplier, GHOST, isBetterGhost, UNDERGLOWS, HORNS, PLATE_PRICE, cleanPlate, SPIKES, spikeSpeedCap, unmarkedSpeedFactor, STORY_PAINT, CHAPTERS, chapterById, chapterReward, chapterUnlocked, BOSS, bossReady, CAMERAS, CAMERA, cameraFine, DRIFT_ZONES, DRIFT_MEDAL_PAY, driftMedal, driftScoreRate, BUSINESSES, BUSINESS, businessIncome, businessTickPay, offlineBusinessPay, LEGENDS, legendScore, weekNumber, legendRows, FESTIVALS, FESTIVAL_TOKENS, FESTIVAL_TOKEN_PAY, FESTIVAL_SET_BONUS, festivalForWeek, festivalPayMultiplier, CAR_CLASSES, CLASS_RACES, classForCar, classRacePay, defaultSave, validateSave };
+  module.exports = { CONFIG, CARS, UPGRADES, PAINTS, JOB_TYPES, ACHIEVEMENTS, COMBO, RAMPS, EVENTS, EVENT_FIRST_DELAY, EVENT_GAP, RIVAL, COLLECTIBLES, COLLECTIBLE_CASH, COLLECTIBLE_COMPLETION, RADIO_LINES, starsForHeat, upgradeCost, carStats, jobTimer, jobReward, resprayCost, bustFine, dailyReward, loginCash, dateKey, dayDiff, nextStreak, dailyRoute, comboMultiplier, comboCash, airCash, comboMilestone, eventPayMultiplier, eventHeatDecayMultiplier, rivalTopSpeed, rivalReward, rivalRespect, collectibleReward, chainMultiplier, chainMilestoneBonus, specialJobBonus, duskFactor, CHALLENGES, challengeById, defaultChallengeBoard, refillChallengeBoard, WEATHER, rainDuration, weatherModifiers, BRIDGE, bridgeStateAt, TRAIN, trainStateAt, CREW, crewBonuses, DISTRICTS, DISTRICT_LEVELS, districtAt, districtLevel, districtPayMultiplier, districtHeatDecayMultiplier, GHOST, isBetterGhost, UNDERGLOWS, HORNS, PLATE_PRICE, cleanPlate, SPIKES, spikeSpeedCap, unmarkedSpeedFactor, STORY_PAINT, CHAPTERS, chapterById, chapterReward, chapterUnlocked, BOSS, bossReady, CAMERAS, CAMERA, cameraFine, DRIFT_ZONES, DRIFT_MEDAL_PAY, driftMedal, driftScoreRate, BUSINESSES, BUSINESS, businessIncome, businessTickPay, offlineBusinessPay, LEGENDS, legendScore, weekNumber, legendRows, FESTIVALS, FESTIVAL_TOKENS, FESTIVAL_TOKEN_PAY, FESTIVAL_SET_BONUS, festivalForWeek, festivalPayMultiplier, CAR_CLASSES, CLASS_RACES, classForCar, classRacePay, CORAL, FERRY, CORAL_DROPS, areaAt, ferryCost, ferryDestination, policeWantCount, CLUES, PHANTOM_RUN, clueChainReady, ESCORT, escortReward, TREASURE_SPOTS, treasureForDate, treasureReward, RUSH, rushStateAt, PRESTIGE, prestigeEligible, prestigeMultiplier, prestigeResetFields, RADIO_STATIONS, stationById, nextStation, defaultSave, validateSave };
 }
 </script>
 <script>
@@ -979,14 +1139,43 @@ const buildings = [], palms = [], containers = [], lamps = [];
     if (x === 150) palms.push({ x: 96, y: y + 40, s: 1 });
     lamps.push({ x: x + hw + 8, y });
   }
+  /* Coral Cay island blocks between its own road grid. */
+  const crnd = seededRand(20261216);
+  for (let i = 0; i < CORAL.roadsX.length - 1; i++) for (let j = 0; j < CORAL.roadsY.length - 1; j++) {
+    const x0 = CORAL.roadsX[i] + hw, x1 = CORAL.roadsX[i + 1] - hw;
+    const y0 = CORAL.roadsY[j] + hw, y1 = CORAL.roadsY[j + 1] - hw;
+    const isClub = i === 1 && j === 1;
+    if (!isClub) {
+      const n = 2 + Math.floor(crnd() * 2);
+      for (let k = 0; k < n; k++) {
+        const w = 54 + crnd() * 54, h = 54 + crnd() * 54;
+        const bx = clamp(x0 + 6 + crnd() * Math.max(1, x1 - x0 - w - 12), x0 + 4, x1 - w - 4);
+        const by = clamp(y0 + 6 + crnd() * Math.max(1, y1 - y0 - h - 12), y0 + 4, y1 - h - 4);
+        if (buildings.some(b => bx < b.x + b.w + 24 && bx + w + 24 > b.x && by < b.y + b.h + 24 && by + h + 24 > b.y)) continue;
+        buildings.push({ x: bx, y: by, w, h, c: palette[Math.floor(crnd() * palette.length)], roof: ['#2a9d8f', '#e76f51', '#457b9d', '#c75146'][Math.floor(crnd() * 4)] });
+      }
+    }
+    if (!isClub) palms.push({ x: (x0 + x1) / 2 + (crnd() - 0.5) * 80, y: (y0 + y1) / 2 + (crnd() - 0.5) * 80, s: 0.9 + crnd() * 0.5 });
+  }
+  for (const x of CORAL.roadsX) for (let y = CORAL.y0 + 90; y < CORAL.y1; y += 240) lamps.push({ x: x + hw + 8, y });
+  for (let i = 0; i < 16; i++) palms.push({ x: CORAL.x0 + 40 + crnd() * 60, y: CORAL.y0 + 60 + i * 108, s: 1 });
 })();
 const colliders = buildings.concat(containers);
 function onRoad(x, y) {
   const hw = CONFIG.roadWidth / 2;
+  if (areaAt(x, y) === 'coral') {
+    if (x < CORAL.x0 || x > CORAL.x1 || y < CORAL.y0 || y > CORAL.y1) return false;
+    for (const c of CORAL.roadsX) if (Math.abs(x - c) <= hw) return true;
+    for (const c of CORAL.roadsY) if (Math.abs(y - c) <= hw) return true;
+    return false;
+  }
   for (const c of CONFIG.roadCenters) {
     if (Math.abs(x - c) <= hw || Math.abs(y - c) <= hw) return true;
   }
   return false;
+}
+function areaRoadCenters(area) {
+  return area === 'coral' ? { xs: CORAL.roadsX, ys: CORAL.roadsY } : { xs: CONFIG.roadCenters, ys: CONFIG.roadCenters };
 }
 function circleRectHit(x, y, r, b) {
   const nx = clamp(x, b.x, b.x + b.w), ny = clamp(y, b.y, b.y + b.h);
@@ -1008,8 +1197,13 @@ function resolveCollisions(e, r) {
       if (into > 0) { e.vx += ux * into * 1.25; e.vy += uy * into * 1.25; hit = Math.max(hit, into); }
     }
   }
-  e.x = clamp(e.x, 96, CONFIG.world - 30);
-  e.y = clamp(e.y, 30, CONFIG.world - 30);
+  if (e.x >= 2700) {
+    e.x = clamp(e.x, CORAL.x0 + 26, CORAL.x1 - 26);
+    e.y = clamp(e.y, CORAL.y0 + 26, CORAL.y1 - 26);
+  } else {
+    e.x = clamp(e.x, 96, CONFIG.world - 30);
+    e.y = clamp(e.y, 30, CONFIG.world - 30);
+  }
   return hit;
 }
 
@@ -1099,7 +1293,9 @@ const AudioSys = {
   },
   nearMiss() { this.noise(0.22, 0.12, 2400); },
   startMusic() {
-    const chords = [[261.6, 329.6, 392.0], [220.0, 261.6, 329.6], [174.6, 220.0, 261.6], [196.0, 246.9, 293.7]];
+    if (this.musicTimer) clearTimeout(this.musicTimer);
+    const station = stationById(save.settings.radio);
+    const chords = station.chords;
     const step = () => {
       if (!this.ctx) return;
       const chord = chords[this.chordStep % chords.length];
@@ -1107,13 +1303,13 @@ const AudioSys = {
       for (const f of chord) {
         const t = this.ctx.currentTime;
         const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-        o.type = 'triangle'; o.frequency.value = f;
+        o.type = station.wave; o.frequency.value = f;
         g.gain.setValueAtTime(0.0001, t);
         g.gain.exponentialRampToValueAtTime(0.32, t + 0.4);
         g.gain.exponentialRampToValueAtTime(0.001, t + 2.3);
         o.connect(g); g.connect(this.musicGain); o.start(t); o.stop(t + 2.4);
       }
-      const melody = [523.3, 587.3, 659.3, 784.0, 659.3, 587.3];
+      const melody = station.melody;
       const mf = melody[Math.floor(Math.random() * melody.length)];
       setTimeout(() => {
         if (!this.ctx) return;
@@ -1124,7 +1320,7 @@ const AudioSys = {
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
         o.connect(g); g.connect(this.musicGain); o.start(t); o.stop(t + 1);
       }, 600);
-      this.musicTimer = setTimeout(step, 2400);
+      this.musicTimer = setTimeout(step, station.tempo);
     };
     step();
   },
@@ -1168,7 +1364,12 @@ const G = {
   spikes: [], spikeTimer: 8, spikeSlow: 0,
   chapter: null, boss: { active: false, car: null, pendingIn: 0, roadblockTimer: 0 },
   cameraCd: {}, drift: { zoneId: null, score: 0, time: 0 },
-  businessTimer: BUSINESS.tickSeconds, classRace: null, festivalFlash: 0
+  businessTimer: BUSINESS.tickSeconds, classRace: null, festivalFlash: 0,
+  ferry: { riding: false, timer: 0, to: null },
+  phantomRun: null,
+  escort: { state: 'idle', timer: ESCORT.firstDelay, car: null, kind: 'ambulance', cleared: 0, blockers: [], routeIdx: 0 },
+  rush: { active: false, announced: false },
+  djTimer: 75
 };
 function currentStats() {
   if (G.swappedCar) return carStats('buggy', {});
@@ -1188,22 +1389,44 @@ function newPlayer(x, y, angle) {
 }
 function speedOf(e) { return Math.hypot(e.vx, e.vy); }
 
+const TRAFFIC_COLORS = ['#e8e8e8', '#b8d8e8', '#f4c6d8', '#cdeac0', '#f9e2ae', '#d5d8dc', '#aeb6bf'];
+function makeTrafficCar(area) {
+  const rnd = Math.random;
+  const centers = areaRoadCenters(area);
+  const vertical = rnd() < 0.5;
+  const road = vertical ? centers.xs[Math.floor(rnd() * centers.xs.length)] : centers.ys[Math.floor(rnd() * centers.ys.length)];
+  const along = area === 'coral'
+    ? (vertical ? CORAL.y0 + 120 + rnd() * (CORAL.y1 - CORAL.y0 - 240) : CORAL.x0 + 120 + rnd() * (CORAL.x1 - CORAL.x0 - 240))
+    : 150 + rnd() * 2100;
+  const dir = rnd() < 0.5 ? 1 : -1;
+  const lane = 27 * dir;
+  return {
+    x: vertical ? road + lane : along, y: vertical ? along : road - lane,
+    vx: 0, vy: 0, vertical, dir, road, area,
+    angle: vertical ? (dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (dir > 0 ? 0 : Math.PI),
+    speed: 105 + rnd() * 55, color: TRAFFIC_COLORS[Math.floor(rnd() * TRAFFIC_COLORS.length)], turnCd: 0
+  };
+}
 function spawnTraffic() {
   G.traffic = [];
-  const rnd = Math.random;
-  const colors = ['#e8e8e8', '#b8d8e8', '#f4c6d8', '#cdeac0', '#f9e2ae', '#d5d8dc', '#aeb6bf'];
-  for (let i = 0; i < 14; i++) {
-    const vertical = rnd() < 0.5;
-    const road = CONFIG.roadCenters[Math.floor(rnd() * CONFIG.roadCenters.length)];
-    const along = 150 + rnd() * 2100;
-    const dir = rnd() < 0.5 ? 1 : -1;
-    const lane = 27 * dir;
-    G.traffic.push({
-      x: vertical ? road + lane : along, y: vertical ? along : road - lane,
-      vx: 0, vy: 0, vertical, dir, road,
-      angle: vertical ? (dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (dir > 0 ? 0 : Math.PI),
-      speed: 105 + rnd() * 55, color: colors[Math.floor(rnd() * colors.length)], turnCd: 0
-    });
+  const area = G.player ? areaAt(G.player.x, G.player.y) : 'main';
+  const target = area === 'coral' ? RUSH.trafficCoral : RUSH.trafficNormal;
+  for (let i = 0; i < target; i++) G.traffic.push(makeTrafficCar(area));
+}
+function syncTrafficDensity() {
+  const area = areaAt(G.player.x, G.player.y);
+  const rush = rushStateAt(G.playClock);
+  const target = area === 'coral' ? RUSH.trafficCoral : rush.trafficTarget;
+  G.traffic = G.traffic.filter(t => (t.area || 'main') === area);
+  let guard = 0;
+  while (G.traffic.length < target && guard++ < 30) {
+    const car = makeTrafficCar(area);
+    if (dist(car, G.player) > 420) G.traffic.push(car);
+  }
+  while (G.traffic.length > target) {
+    let farIdx = 0, farD = -1;
+    G.traffic.forEach((t, i) => { const d = dist(t, G.player); if (d > farD) { farD = d; farIdx = i; } });
+    G.traffic.splice(farIdx, 1);
   }
 }
 function spawnParked() {
@@ -1236,24 +1459,33 @@ function resetRun() {
   G.chapter = null; G.boss = { active: false, car: null, pendingIn: 0, roadblockTimer: 0 };
   G.cameraCd = {}; G.drift = { zoneId: null, score: 0, time: 0 };
   G.businessTimer = BUSINESS.tickSeconds; G.classRace = null;
+  G.ferry = { riding: false, timer: 0, to: null };
+  G.phantomRun = null;
+  G.escort = { state: 'idle', timer: ESCORT.firstDelay, car: null, kind: 'ambulance', cleared: 0, blockers: [], routeIdx: 0 };
+  G.rush = { active: false, announced: false };
+  G.djTimer = 75;
   G.cam.x = G.player.x; G.cam.y = G.player.y;
   spawnTraffic(); spawnParked();
   makeOffers();
 }
 function randomRoadPoint(minDistFrom) {
-  const rc = CONFIG.roadCenters;
-  for (let i = 0; i < 60; i++) {
-    const p = { x: rc[Math.floor(Math.random() * rc.length)], y: rc[Math.floor(Math.random() * rc.length)] };
+  const area = G.player ? areaAt(G.player.x, G.player.y) : 'main';
+  const centers = areaRoadCenters(area);
+  for (let i = 0; i < 80; i++) {
+    const p = { x: centers.xs[Math.floor(Math.random() * centers.xs.length)], y: centers.ys[Math.floor(Math.random() * centers.ys.length)] };
     if (!minDistFrom || dist(p, minDistFrom) >= minDistFrom.d) return p;
   }
-  return { x: 1050, y: 1050 };
+  return area === 'coral' ? { x: 3450, y: 1500 } : { x: 1050, y: 1050 };
 }
 function makeOffers() {
   const types = ['fare', 'delivery', 'vip', 'fragile', 'hot'];
   if (G.event.current && G.event.current.id === 'festival') types.push('delivery');
-  G.offers = types.map(type => {
+  const onCoral = areaAt(G.player.x, G.player.y) === 'coral';
+  G.offers = types.map((type, idx) => {
     const pickup = randomRoadPoint({ x: G.player.x, y: G.player.y, d: 260 });
-    let drop = randomRoadPoint({ x: pickup.x, y: pickup.y, d: type === 'hot' ? 1000 : 700 });
+    let drop = onCoral && idx % 2 === 0
+      ? { x: CORAL_DROPS[idx % CORAL_DROPS.length].x, y: CORAL_DROPS[idx % CORAL_DROPS.length].y }
+      : randomRoadPoint({ x: pickup.x, y: pickup.y, d: onCoral ? 450 : (type === 'hot' ? 1000 : 700) });
     void 0;
     const distance = Math.round(dist(pickup, drop));
     const timer = jobTimer(distance, type);
@@ -1306,7 +1538,9 @@ function completeJob() {
     const districtMult = districtPayMultiplier(dropDistrict, j.type, districtLevel(save.districtRespect[dropDistrict] || 0));
     const fixerMult = crewBonuses(save.crew).jobPayMult;
     const festMult = festivalPayMultiplier(currentFestival(), dropDistrict);
-    const pay = Math.round((eventTotal + special) * districtMult * fixerMult * chainMult * festMult) + chainBonus;
+    const rushMult = rushStateAt(G.playClock).jobPay;
+    const prestigeMult = prestigeMultiplier(save.prestige.tier);
+    const pay = Math.round((eventTotal + special) * districtMult * fixerMult * chainMult * festMult * rushMult * prestigeMult) + chainBonus;
     G.unbanked += pay;
     save.stats.jobsDone++;
     if (j.type === 'fare') { save.stats.faresDone++; unlock('firstfare'); }
@@ -1321,6 +1555,8 @@ function completeJob() {
     if (districtMult > 1) note += ' District perk x' + districtMult + '.';
     if (fixerMult > 1) note += ' Fixer Sable x' + fixerMult + '.';
     if (festMult > 1) note += ' ' + currentFestival().name + ' x' + festMult + '.';
+    if (rushMult > 1) note += ' Rush hour x' + rushMult + '.';
+    if (prestigeMult > 1) note += ' Legend prestige x' + prestigeMult.toFixed(2) + '.';
     note += ' Bank it at the garage.';
     toast(note);
   }
@@ -1580,9 +1816,9 @@ function updateCollectibles() {
       if (save.collectibles.length >= COLLECTIBLES.length) {
         unlock('goldenpalms');
       addChallengeProgress('palms5', 0);
-        banner('ALL 10 GOLDEN PALMS FOUND', '+' + money(pay) + ' unbanked including the completion bonus');
+        banner('ALL 15 GOLDEN PALMS FOUND', '+' + money(pay) + ' unbanked including the completion bonus');
       } else {
-        banner('GOLDEN PALM ' + save.collectibles.length + ' OF 10', '+' + money(pay) + ' unbanked. ' + (10 - save.collectibles.length) + ' still hidden in Palmport.');
+        banner('GOLDEN PALM ' + save.collectibles.length + ' OF 15', '+' + money(pay) + ' unbanked. ' + (15 - save.collectibles.length) + ' still hidden across Palmport and Coral Cay.');
       }
       storyEvent('palms', save.collectibles.length, true);
       persist();
@@ -2180,9 +2416,247 @@ function updateClassRace(dt) {
   }
 }
 
+
+/* ---------- Round 4: Coral Cay, Phantom, escort, treasure, rush, prestige, radio ---------- */
+function startFerry() {
+  const from = areaAt(G.player.x, G.player.y);
+  const cost = ferryCost(districtLevel(save.districtRespect.coral || 0));
+  if (G.ferry.riding) return false;
+  if (save.cash < cost) { toast('Ferry ticket costs ' + money(cost) + ' banked. Not enough cash.'); return false; }
+  save.cash -= cost;
+  G.ferry = { riding: true, timer: FERRY.rideSeconds, to: ferryDestination(from) };
+  G.player.vx = 0; G.player.vy = 0;
+  banner('FERRY TO ' + (G.ferry.to === 'coral' ? 'CORAL CAY' : 'PALMPORT'), 'Ticket ' + money(cost) + '. Heat travels with you, island patrols are lighter.');
+  AudioSys.cash();
+  persist();
+  return true;
+}
+function finishFerry() {
+  const to = G.ferry.to;
+  G.ferry = { riding: false, timer: 0, to: null };
+  if (to === 'coral') {
+    G.player.x = FERRY.coral.x; G.player.y = FERRY.coral.y - 130; G.player.angle = -Math.PI / 2;
+    if (!save.coral.visited) { save.coral.visited = true; unlock('islandhopper'); }
+    banner('CORAL CAY', 'Beach club, lighthouse, island jobs and five golden palms. Ferry back at the south dock.');
+  } else {
+    G.player.x = FERRY.main.x; G.player.y = FERRY.main.y - 130; G.player.angle = -Math.PI / 2;
+    banner('PALMPORT DOCKS', 'Back on the mainland. Bank that island cash at the garage.');
+  }
+  G.player.vx = 0; G.player.vy = 0;
+  G.cam.x = G.player.x; G.cam.y = G.player.y;
+  G.police = []; G.roadblocks = []; G.spikes = [];
+  save.stats.ferryTrips = (save.stats.ferryTrips || 0) + 1;
+  spawnTraffic(); makeOffers(); updateJobInfo();
+  AudioSys.jobDone();
+  persist();
+}
+function updateFerry(dt) {
+  if (!G.ferry.riding) return;
+  G.ferry.timer -= dt;
+  G.player.vx = 0; G.player.vy = 0;
+  if (G.ferry.timer <= 0) finishFerry();
+}
+function updateClues() {
+  if (!save.story.completed.includes('ch12') || save.phantom.claimed || G.phantomRun) return;
+  for (const clue of CLUES) {
+    if (save.phantom.clues.includes(clue.id)) continue;
+    if (dist(G.player, clue) < 72) {
+      save.phantom.clues.push(clue.id);
+      burst(clue.x, clue.y, '#4cc9f0', 28);
+      AudioSys.jobDone();
+      if (clueChainReady(save.story.completed, save.phantom.clues)) {
+        G.phantomRun = { timer: PHANTOM_RUN.seconds };
+        banner('THE PHANTOM AWAITS', 'All 3 clues found. Deliver the brass key to the Coral Cay Beach Club in ' + PHANTOM_RUN.seconds + ' seconds to claim the Palmport Phantom.');
+      } else {
+        banner('PHANTOM CLUE ' + save.phantom.clues.length + ' OF 3', clue.hint);
+      }
+      persist();
+    }
+  }
+}
+function updatePhantomRun(dt) {
+  if (!G.phantomRun) return;
+  G.phantomRun.timer -= dt;
+  if (dist(G.player, PHANTOM_RUN.drop) < 85 && speedOf(G.player) < 170) {
+    G.phantomRun = null;
+    save.phantom.claimed = true;
+    if (!save.ownedCars.includes('phantom')) save.ownedCars.push('phantom');
+    save.currentCar = 'phantom';
+    G.swappedCar = null;
+    G.nitro = currentStats().nitroCapacity;
+    unlock('phantomowner');
+    banner('PALMPORT PHANTOM CLAIMED', 'The ninth car is yours. Fast, flashy, heat rises quickly. Find it selected in the garage.');
+    AudioSys.jobDone();
+    burst(G.player.x, G.player.y, '#4cc9f0', 40);
+    persist();
+    return;
+  }
+  if (G.phantomRun.timer <= 0) {
+    G.phantomRun = null;
+    banner('PHANTOM RUN EXPIRED', 'The key went cold. Drive to any clue marker to start the delivery again.');
+    save.phantom.clues = save.phantom.clues.slice(0, 2);
+    persist();
+  }
+}
+function startEscort() {
+  const area = areaAt(G.player.x, G.player.y);
+  const centers = areaRoadCenters(area);
+  const startX = centers.xs[0], startY = centers.ys[centers.ys.length - 1];
+  G.escort.kind = Math.random() < 0.5 ? 'ambulance' : 'fire truck';
+  G.escort.car = { x: startX, y: startY, vx: 0, vy: 0, angle: -Math.PI / 2, speed: 150 };
+  G.escort.state = 'active';
+  G.escort.timer = ESCORT.seconds;
+  G.escort.cleared = 0;
+  G.escort.routeIdx = 0;
+  G.escort.blockers = [];
+  for (let i = 0; i < ESCORT.blockers; i++) {
+    const bx = centers.xs[Math.min(i, centers.xs.length - 1)];
+    const by = centers.ys[Math.max(0, centers.ys.length - 2 - i)];
+    G.escort.blockers.push({ x: bx + 24, y: by, vx: 0, vy: 0, angle: Math.PI / 2, color: TRAFFIC_COLORS[i % TRAFFIC_COLORS.length], cleared: false, area });
+  }
+  banner('ESCORT: CLEAR THE ROUTE', 'A ' + G.escort.kind + ' needs the road. Honk (H) near ' + ESCORT.blockers + ' blocking cars within ' + ESCORT.seconds + ' seconds.');
+  AudioSys.starUp();
+  return true;
+}
+function escortHonk() {
+  if (G.escort.state !== 'active') return false;
+  let clearedOne = false;
+  for (const b of G.escort.blockers) {
+    if (!b.cleared && dist(G.player, b) < ESCORT.honkRadius) {
+      b.cleared = true;
+      b.x += 62;
+      G.escort.cleared++;
+      clearedOne = true;
+      toast('Road cleared ' + G.escort.cleared + ' of ' + ESCORT.blockers + '. The ' + G.escort.kind + ' rolls on.');
+      AudioSys.cash();
+      break;
+    }
+  }
+  if (G.escort.cleared >= ESCORT.blockers) finishEscort(true);
+  return clearedOne;
+}
+function finishEscort(success) {
+  const reward = escortReward(G.escort.cleared, ESCORT.blockers);
+  if (success && reward.cash > 0) {
+    G.unbanked += reward.cash;
+    save.respect = (save.respect || 0) + reward.respect;
+    save.stats.escorts = (save.stats.escorts || 0) + 1;
+    unlock('escorthero');
+    banner('ROUTE CLEAR, THANK YOU', '+' + money(reward.cash) + ' unbanked, +' + reward.respect + ' respect.');
+    AudioSys.jobDone();
+    checkLegendTop();
+  } else {
+    toast('The ' + G.escort.kind + ' found another route. No penalty, try the next escort.');
+  }
+  G.escort = { state: 'idle', timer: ESCORT.interval, car: null, kind: G.escort.kind, cleared: 0, blockers: [], routeIdx: 0 };
+  persist();
+}
+function updateEscort(dt) {
+  const e = G.escort;
+  if (e.state === 'idle') {
+    e.timer -= dt;
+    if (e.timer <= 0 && G.screen === 'playing' && !G.ferry.riding) startEscort();
+    return;
+  }
+  e.timer -= dt;
+  if (e.car) {
+    const area = areaAt(e.car.x, e.car.y);
+    const centers = areaRoadCenters(area);
+    const targetY = centers.ys[0];
+    const blocked = e.blockers.some(b => !b.cleared && Math.abs(b.x - e.car.x) < 90 && b.y < e.car.y && e.car.y - b.y < 190);
+    const targetSpeed = blocked ? 0 : e.car.speed;
+    const cur = speedOf(e.car);
+    const ns = clamp(cur + (targetSpeed > cur ? 170 : -330) * dt, 0, e.car.speed);
+    e.car.angle = -Math.PI / 2;
+    e.car.vx = 0; e.car.vy = -ns;
+    e.car.y += e.car.vy * dt;
+    if (e.car.y <= targetY + 30 && e.cleared >= ESCORT.blockers) { finishEscort(true); return; }
+    if (e.car.y < (area === 'coral' ? CORAL.y0 + 70 : 120)) e.car.y = area === 'coral' ? CORAL.y0 + 70 : 120;
+  }
+  if (e.timer <= 0) finishEscort(false);
+}
+function todaysTreasure() { return treasureForDate(dateKey(new Date())); }
+function treasureAvailableToday() { return save.treasure.lastDate !== dateKey(new Date()); }
+function digTreasure() {
+  if (!treasureAvailableToday()) { toast('Today treasure already dug. A new riddle comes tomorrow.'); return false; }
+  const spot = todaysTreasure();
+  if (dist(G.player, spot) > 95) return false;
+  const today = dateKey(new Date());
+  const streak = nextStreak(save.treasure.lastDate, today, save.treasure.streak);
+  const pay = treasureReward(streak);
+  save.treasure.lastDate = today;
+  save.treasure.streak = streak;
+  save.treasure.total = (save.treasure.total || 0) + 1;
+  save.stats.treasures = (save.stats.treasures || 0) + 1;
+  G.unbanked += pay;
+  if (save.stats.treasures >= 3) unlock('treasurehunter');
+  banner('TREASURE DUG UP AT ' + spot.place.toUpperCase(), '+' + money(pay) + ' unbanked, treasure streak day ' + streak + '. Bank it at the garage.');
+  AudioSys.jobDone();
+  burst(spot.x, spot.y, '#ffd166', 34);
+  persist();
+  return true;
+}
+function updateRush(dt) {
+  const rush = rushStateAt(G.playClock);
+  if (rush.active && !G.rush.active) {
+    banner('RUSH HOUR', 'Streets are packed and slow, job pay x' + RUSH.jobPay + ' for ' + RUSH.duration + ' seconds. Pick your route.');
+    AudioSys.starUp();
+    syncTrafficDensity();
+  }
+  if (!rush.active && G.rush.active) {
+    banner('RUSH HOUR OVER', 'Traffic thins out, job pay back to normal.');
+    syncTrafficDensity();
+  }
+  G.rush.active = rush.active;
+  void dt;
+}
+function currentLegendRank() {
+  const rows = legendRows(playerLegendScore(), weekNumber(new Date()));
+  const me = rows.find(r => r.you);
+  return me ? me.rank : 99;
+}
+function canPrestige() {
+  return prestigeEligible(save.story.completed, save.respect, currentLegendRank());
+}
+function applyPrestige() {
+  if (!canPrestige()) return false;
+  const fields = prestigeResetFields(save.businesses);
+  save.cash = fields.cash;
+  save.ownedCars = fields.ownedCars;
+  save.currentCar = fields.currentCar;
+  save.upgrades = fields.upgrades;
+  save.paints = fields.paints;
+  save.ownedPaints = fields.ownedPaints;
+  save.businesses = fields.businesses;
+  save.phantom = fields.phantom;
+  save.prestige.tier = (save.prestige.tier || 0) + 1;
+  G.unbanked = 0; G.swappedCar = null; G.phantomRun = null;
+  G.nitro = currentStats().nitroCapacity;
+  unlock('prestigelegend');
+  persist();
+  return true;
+}
+function switchRadioStation() {
+  const next = nextStation(save.settings.radio);
+  save.settings.radio = next.id;
+  persist();
+  AudioSys.init();
+  if (AudioSys.ctx) AudioSys.startMusic();
+  banner('RADIO: ' + next.name.toUpperCase(), next.dj[0]);
+  return next;
+}
+function updateDj(dt) {
+  G.djTimer -= dt;
+  if (G.djTimer <= 0) {
+    G.djTimer = 110 + Math.random() * 70;
+    const station = stationById(save.settings.radio);
+    radio([station.name + ' DJ: ' + station.dj[Math.floor(Math.random() * station.dj.length)]]);
+  }
+}
+
 /* ---------- Police ---------- */
 function spawnPolice() {
-  const want = CONFIG.policeCount[G.stars];
+  const want = policeWantCount(G.stars, areaAt(G.player.x, G.player.y));
   while (G.police.length < want) {
     let p = null;
     for (let i = 0; i < 40 && !p; i++) {
@@ -2190,7 +2664,7 @@ function spawnPolice() {
       const d = dist(cand, G.player);
       if (d > 520 && d < 900) p = cand;
     }
-    if (!p) p = { x: clamp(G.player.x + 650, 150, 2250), y: G.player.y };
+    if (!p) p = randomRoadPoint({ x: G.player.x, y: G.player.y, d: 560 });
     G.police.push({ x: p.x, y: p.y, vx: 0, vy: 0, angle: Math.atan2(G.player.y - p.y, G.player.x - p.x), stuck: 0, idx: G.police.length, unmarked: false });
   }
   while (G.police.length > want) G.police.pop();
@@ -2269,11 +2743,12 @@ function updatePolice(dt) {
     if (G.roadblockTimer <= 0 && G.roadblocks.length < 2) {
       G.roadblockTimer = 13;
       const ahead = { x: G.player.x + Math.cos(G.player.angle) * 620, y: G.player.y + Math.sin(G.player.angle) * 620 };
-      const rc = CONFIG.roadCenters;
-      const nearest = v => rc.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a, rc[0]);
+      const centers = areaRoadCenters(areaAt(G.player.x, G.player.y));
+      const nearestX = v => centers.xs.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a, centers.xs[0]);
+      const nearestY = v => centers.ys.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a, centers.ys[0]);
       const verticalRoad = Math.abs(Math.cos(G.player.angle)) < Math.abs(Math.sin(G.player.angle));
-      const bx = verticalRoad ? nearest(ahead.x) : clamp(ahead.x, 200, 2200);
-      const by = verticalRoad ? clamp(ahead.y, 200, 2200) : nearest(ahead.y);
+      const bx = verticalRoad ? nearestX(ahead.x) : clamp(ahead.x, centers.xs[0], centers.xs[centers.xs.length - 1]);
+      const by = verticalRoad ? clamp(ahead.y, centers.ys[0], centers.ys[centers.ys.length - 1]) : nearestY(ahead.y);
       if (dist({ x: bx, y: by }, G.player) > 420) {
         G.roadblocks.push(verticalRoad
           ? { x: bx - CONFIG.roadWidth / 2, y: by - 16, w: CONFIG.roadWidth, h: 32 }
@@ -2385,19 +2860,20 @@ function updateTraffic(dt) {
   const p = G.player;
   for (const t of G.traffic) {
     t.turnCd -= dt;
-    let sp = t.speed;
+    let sp = t.speed * rushStateAt(G.playClock).trafficSpeed;
     const aheadX = t.x + Math.cos(t.angle) * 78, aheadY = t.y + Math.sin(t.angle) * 78;
     if (Math.hypot(aheadX - p.x, aheadY - p.y) < 62) sp = 0;
     for (const o of G.traffic) {
       if (o !== t && Math.hypot(aheadX - o.x, aheadY - o.y) < 56) { sp = Math.min(sp, speedOf(o)); break; }
     }
     const cur = speedOf(t);
-    const ns = clamp(cur + (sp > cur ? 150 : -320) * dt, 0, t.speed);
+    const ns = clamp(cur + (sp > cur ? 150 : -320) * dt, 0, t.speed * rushStateAt(G.playClock).trafficSpeed);
     t.vx = Math.cos(t.angle) * ns; t.vy = Math.sin(t.angle) * ns;
     t.x += t.vx * dt; t.y += t.vy * dt;
-    const rc = CONFIG.roadCenters;
-    const nearCenter = v => rc.some(c => Math.abs(v - c) < 9);
-    if (t.turnCd <= 0 && nearCenter(t.x) && nearCenter(t.y) && Math.random() < 0.4) {
+    const centers = areaRoadCenters(t.area || 'main');
+    const nearCenterX = v => centers.xs.some(c => Math.abs(v - c) < 9);
+    const nearCenterY = v => centers.ys.some(c => Math.abs(v - c) < 9);
+    if (t.turnCd <= 0 && nearCenterX(t.x) && nearCenterY(t.y) && Math.random() < 0.4) {
       t.turnCd = 3;
       const wasVertical = t.vertical;
       t.vertical = !t.vertical;
@@ -2405,13 +2881,16 @@ function updateTraffic(dt) {
       t.road = wasVertical ? t.y : t.x;
       t.angle = t.vertical ? (t.dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (t.dir > 0 ? 0 : Math.PI);
       const lane = 27 * t.dir;
-      if (t.vertical) t.x = rc.reduce((a, b) => Math.abs(b + lane - t.x) < Math.abs(a + lane - t.x) ? b : a, rc[0]) + lane;
-      else t.y = rc.reduce((a, b) => Math.abs(b - lane - t.y) < Math.abs(a - lane - t.y) ? b : a, rc[0]) - lane;
+      if (t.vertical) t.x = centers.xs.reduce((a, b) => Math.abs(b + lane - t.x) < Math.abs(a + lane - t.x) ? b : a, centers.xs[0]) + lane;
+      else t.y = centers.ys.reduce((a, b) => Math.abs(b - lane - t.y) < Math.abs(a - lane - t.y) ? b : a, centers.ys[0]) - lane;
     }
-    if (t.x < 110 || t.x > 2290 || t.y < 110 || t.y > 2290) {
+    const tb = (t.area || 'main') === 'coral'
+      ? { x0: CORAL.x0 + 60, x1: CORAL.x1 - 60, y0: CORAL.y0 + 60, y1: CORAL.y1 - 60 }
+      : { x0: 110, x1: 2290, y0: 110, y1: 2290 };
+    if (t.x < tb.x0 || t.x > tb.x1 || t.y < tb.y0 || t.y > tb.y1) {
       t.dir *= -1;
       t.angle += Math.PI;
-      t.x = clamp(t.x, 130, 2270); t.y = clamp(t.y, 130, 2270);
+      t.x = clamp(t.x, tb.x0 + 20, tb.x1 - 20); t.y = clamp(t.y, tb.y0 + 20, tb.y1 - 20);
     }
     const d = dist(t, p);
     if (d < 50) {
@@ -2526,6 +3005,8 @@ function doBust() {
   G.combo.chain = 0; G.combo.timer = 0;
   G.nearMissRun = 0; G.spikes = []; G.spikeSlow = 0; G.ghostRecord = null; G.ghostPlay = null;
   G.policeSearch.searching = false;
+  G.phantomRun = null;
+  if (G.escort.state === 'active') G.escort = { state: 'idle', timer: ESCORT.interval, car: null, kind: G.escort.kind, cleared: 0, blockers: [], routeIdx: 0 };
   G.player = newPlayer(CONFIG.garage.x, CONFIG.garage.y - 130, -Math.PI / 2);
   G.cam.x = G.player.x; G.cam.y = G.player.y;
   AudioSys.bust();
@@ -2536,6 +3017,28 @@ function doBust() {
 }
 function checkZones(dt) {
   const p = G.player, sp = speedOf(p);
+  const ferryZone = areaAt(p.x, p.y) === 'coral' ? FERRY.coral : FERRY.main;
+  if (G.ferry.riding) {
+    showPrompt('Ferry crossing... ' + Math.ceil(G.ferry.timer) + 's');
+    G.nearZone = null;
+    return;
+  }
+  if (dist(p, ferryZone) < ferryZone.r && sp < 80) {
+    const cost = ferryCost(districtLevel(save.districtRespect.coral || 0));
+    showPrompt('Ferry to ' + (areaAt(p.x, p.y) === 'coral' ? 'Palmport' : 'Coral Cay') + ' for ' + money(cost) + ': press E');
+    G.nearZone = 'ferry';
+    return;
+  }
+  if (treasureAvailableToday() && dist(p, todaysTreasure()) < 95 && sp < 80) {
+    showPrompt('Treasure spot: press E to dig');
+    G.nearZone = 'treasure';
+    return;
+  }
+  if (G.phantomRun) {
+    showPrompt('Phantom delivery: reach the Coral Cay Beach Club, ' + Math.max(0, Math.ceil(G.phantomRun.timer)) + 's left');
+    G.nearZone = null;
+    return;
+  }
   if (dist(p, CONFIG.garage) < CONFIG.garage.r && sp < 80) {
     if (G.unbanked > 0) {
       const amt = G.unbanked;
@@ -2573,6 +3076,8 @@ function checkZones(dt) {
 }
 function interact() {
   if (G.screen !== 'playing') return;
+  if (G.nearZone === 'ferry') { startFerry(); return; }
+  if (G.nearZone === 'treasure') { digTreasure(); return; }
   if (G.nearZone === 'garage') { showGarage(); return; }
   if (G.nearZone === 'respray') {
     const today = dateKey(new Date());
@@ -2769,6 +3274,74 @@ function drawWorld() {
     ctx.beginPath(); ctx.moveTo(c + hw - 4, 0); ctx.lineTo(c + hw - 4, CONFIG.world); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, c - hw + 4); ctx.lineTo(CONFIG.world, c - hw + 4); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, c + hw - 4); ctx.lineTo(CONFIG.world, c + hw - 4); ctx.stroke();
+  }
+  /* Coral Cay island: sea, sand, grass, roads, ferry docks */
+  if (inView((CORAL.x0 + CORAL.x1) / 2, (CORAL.y0 + CORAL.y1) / 2, 1500)) {
+    ctx.save();
+    const sea2 = ctx.createLinearGradient(CORAL.x0 - 500, 0, CORAL.x1 + 300, 0);
+    sea2.addColorStop(0, '#118ab2'); sea2.addColorStop(0.5, '#4cc9f0'); sea2.addColorStop(1, '#247f91');
+    ctx.fillStyle = sea2;
+    ctx.fillRect(2400, -400, 2100, CONFIG.world + 800);
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    for (let wy = 0; wy < CONFIG.world; wy += 95) {
+      const wob = Math.sin(G.time * 1.3 + wy * 0.02) * 7;
+      ctx.fillRect(2560 + wob, wy, 46, 4);
+      ctx.fillRect(CORAL.x1 + 70 + wob, wy + 40, 40, 4);
+    }
+    ctx.fillStyle = '#f6e3b4';
+    ctx.beginPath(); ctx.roundRect(CORAL.x0 - 46, CORAL.y0 - 46, (CORAL.x1 - CORAL.x0) + 92, (CORAL.y1 - CORAL.y0) + 92, 90); ctx.fill();
+    ctx.fillStyle = '#86b96a';
+    ctx.beginPath(); ctx.roundRect(CORAL.x0, CORAL.y0, CORAL.x1 - CORAL.x0, CORAL.y1 - CORAL.y0, 70); ctx.fill();
+    ctx.fillStyle = '#79ab5e';
+    for (let i = 0; i < CORAL.roadsX.length - 1; i++) for (let j = 0; j < CORAL.roadsY.length - 1; j++) {
+      if ((i + j) % 2 === 0) ctx.fillRect(CORAL.roadsX[i], CORAL.roadsY[j], 300, 450);
+    }
+    ctx.fillStyle = '#3d405b';
+    for (const c of CORAL.roadsX) ctx.fillRect(c - hw, CORAL.y0, CONFIG.roadWidth, CORAL.y1 - CORAL.y0);
+    for (const c of CORAL.roadsY) ctx.fillRect(CORAL.x0, c - hw, CORAL.x1 - CORAL.x0, CONFIG.roadWidth);
+    ctx.strokeStyle = 'rgba(255,209,102,0.85)'; ctx.lineWidth = 4; ctx.setLineDash([26, 24]);
+    for (const c of CORAL.roadsX) { ctx.beginPath(); ctx.moveTo(c, CORAL.y0); ctx.lineTo(c, CORAL.y1); ctx.stroke(); }
+    for (const c of CORAL.roadsY) { ctx.beginPath(); ctx.moveTo(CORAL.x0, c); ctx.lineTo(CORAL.x1, c); ctx.stroke(); }
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#fff'; ctx.font = '900 30px sans-serif'; ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 6;
+    ctx.fillText('CORAL CAY', 3450, 540);
+    ctx.font = '900 16px sans-serif';
+    ctx.fillText('FERRY BEACH', FERRY.coral.x, FERRY.coral.y + 128);
+    ctx.shadowBlur = 0;
+    /* coral lighthouse */
+    ctx.save(); ctx.translate(CORAL.lighthouse.x + 72, CORAL.lighthouse.y - 72);
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = i % 2 ? '#2a9d8f' : '#f4f1de';
+      ctx.beginPath(); ctx.arc(0, 0, 24 - i * 3.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.restore();
+  }
+  /* ferry docks and boat, both shores */
+  for (const fz of [FERRY.main, FERRY.coral]) {
+    if (!inView(fz.x, fz.y, 260)) continue;
+    ctx.save();
+    ctx.fillStyle = '#8d6e63';
+    const dockDir = fz === FERRY.main ? 1 : -1;
+    ctx.fillRect(fz.x + (dockDir > 0 ? 40 : -190), fz.y - 34, 150, 68);
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 3;
+    for (let px = 0; px < 150; px += 24) {
+      ctx.beginPath();
+      ctx.moveTo(fz.x + (dockDir > 0 ? 40 + px : -190 + px), fz.y - 34);
+      ctx.lineTo(fz.x + (dockDir > 0 ? 40 + px : -190 + px), fz.y + 34);
+      ctx.stroke();
+    }
+    const bob = save.settings.reducedMotion ? 0 : Math.sin(G.time * 2) * 4;
+    ctx.translate(fz.x + dockDir * 250, fz.y + bob);
+    ctx.fillStyle = '#f4f1de';
+    ctx.beginPath(); ctx.ellipse(0, 0, 72, 30, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#118ab2'; ctx.fillRect(-52, -20, 104, 40);
+    ctx.fillStyle = '#ffd166'; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('FERRY', 0, 5);
+    ctx.restore();
+    drawZone(fz, '#4cc9f0', 'FERRY');
   }
   /* shortcut alleys: market cross and dock lane, subtle dashed guides */
   ctx.save();
@@ -3044,6 +3617,72 @@ function drawWorld() {
       ctx.fillText('FINISH ' + Math.max(0, Math.ceil(G.classRace.timer)) + 's', race.to.x, race.to.y - 76);
       ctx.shadowBlur = 0;
     }
+  }
+  /* round 4 markers: clues, treasure, escort, phantom delivery */
+  if (save.story.completed.includes('ch12') && !save.phantom.claimed) {
+    for (const clue of CLUES) {
+      if (save.phantom.clues.includes(clue.id) || !inView(clue.x, clue.y, 110)) continue;
+      const pulse = save.settings.reducedMotion ? 1 : 1 + Math.sin(G.time * 4) * 0.15;
+      ctx.save(); ctx.translate(clue.x, clue.y); ctx.scale(pulse, pulse);
+      ctx.fillStyle = '#4cc9f0';
+      ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(22, 0); ctx.lineTo(0, 30); ctx.lineTo(-22, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#14213d'; ctx.font = '900 24px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('?', 0, 8);
+      ctx.restore();
+      ctx.fillStyle = '#fff'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center';
+      ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 5;
+      ctx.fillText('PHANTOM CLUE', clue.x, clue.y - 44);
+      ctx.shadowBlur = 0;
+    }
+  }
+  if (G.phantomRun) {
+    const pulse = save.settings.reducedMotion ? 1 : 1 + Math.sin(G.time * 5) * 0.14;
+    ctx.strokeStyle = '#4cc9f0'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(PHANTOM_RUN.drop.x, PHANTOM_RUN.drop.y, 72 * pulse, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = '900 20px sans-serif'; ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 6;
+    ctx.fillText('PHANTOM DELIVERY ' + Math.max(0, Math.ceil(G.phantomRun.timer)) + 's', PHANTOM_RUN.drop.x, PHANTOM_RUN.drop.y - 92);
+    ctx.shadowBlur = 0;
+  }
+  if (treasureAvailableToday()) {
+    const spot = todaysTreasure();
+    if (inView(spot.x, spot.y, 160)) {
+      ctx.save(); ctx.translate(spot.x, spot.y);
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-20, -20); ctx.lineTo(20, 20); ctx.moveTo(20, -20); ctx.lineTo(-20, 20); ctx.stroke();
+      ctx.restore();
+      if (dist(G.player, spot) < 340) {
+        ctx.fillStyle = '#fff'; ctx.font = '900 14px sans-serif'; ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 5;
+        ctx.fillText('DAILY TREASURE X', spot.x, spot.y - 36);
+        ctx.shadowBlur = 0;
+      }
+    }
+  }
+  if (G.escort.state === 'active' && G.escort.car) {
+    const ec = G.escort.car;
+    drawCarShape(ctx, ec.x, ec.y, ec.angle, G.escort.kind === 'ambulance' ? '#ffffff' : '#e63946', {});
+    ctx.save(); ctx.translate(ec.x, ec.y); ctx.rotate(ec.angle);
+    ctx.fillStyle = G.escort.kind === 'ambulance' ? '#e63946' : '#ffd166';
+    ctx.fillRect(-4, -11, 8, 22); ctx.fillRect(-11, -4, 22, 8);
+    ctx.restore();
+    ctx.fillStyle = '#fff'; ctx.font = '900 14px sans-serif'; ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 5;
+    ctx.fillText(G.escort.kind.toUpperCase() + ' ' + Math.max(0, Math.ceil(G.escort.timer)) + 's  CLEARED ' + G.escort.cleared + '/' + ESCORT.blockers, ec.x, ec.y - 42);
+    ctx.shadowBlur = 0;
+    for (const b of G.escort.blockers) {
+      if (b.cleared) continue;
+      drawCarShape(ctx, b.x, b.y, b.angle, b.color, {});
+      ctx.fillStyle = '#ffd166'; ctx.font = '900 22px sans-serif'; ctx.textAlign = 'center';
+      ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 5;
+      ctx.fillText('HONK H', b.x, b.y - 38);
+      ctx.shadowBlur = 0;
+    }
+  }
+  if (G.ferry.riding) {
+    ctx.fillStyle = 'rgba(10,30,60,0.35)';
+    ctx.fillRect(camX - viewR, camY - viewR, viewR * 2, viewR * 2);
   }
   drawZone(CONFIG.garage, '#06d6a0', 'GARAGE');
   CONFIG.resprays.forEach(r => drawZone(r, '#9b5de5', 'RESPRAY'));
@@ -3340,45 +3979,73 @@ function drawHeli() {
   ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
-function drawMinimap() {
-  const S = 264, k = S / CONFIG.world;
-  mm.clearRect(0, 0, S, S);
-  mm.fillStyle = '#7fb069'; mm.fillRect(0, 0, S, S);
-  mm.fillStyle = '#118ab2'; mm.fillRect(0, 0, 100 * k, S);
-  mm.fillStyle = '#f6e3b4'; mm.fillRect(100 * k, 0, 52 * k, S);
-  mm.strokeStyle = '#3d405b'; mm.lineWidth = CONFIG.roadWidth * k;
-  for (const c of CONFIG.roadCenters) {
-    mm.beginPath(); mm.moveTo(c * k, 0); mm.lineTo(c * k, S); mm.stroke();
-    mm.beginPath(); mm.moveTo(0, c * k); mm.lineTo(S, c * k); mm.stroke();
+function mapXY(x, y, S) {
+  /* Two panels: Palmport left, Coral Cay right, sea gap between. */
+  if (x >= 2700) {
+    const px = S * 0.70 + (x - CORAL.x0) / (CORAL.x1 - CORAL.x0) * S * 0.28;
+    const py = S * 0.14 + (y - CORAL.y0) / (CORAL.y1 - CORAL.y0) * S * 0.72;
+    return [px, py];
   }
-  const dot = (x, y, color, r) => { mm.fillStyle = color; mm.beginPath(); mm.arc(x * k, y * k, r, 0, Math.PI * 2); mm.fill(); };
-  dot(CONFIG.garage.x, CONFIG.garage.y, '#06d6a0', 6);
-  CONFIG.resprays.forEach(r => dot(r.x, r.y, '#c77dff', 5));
+  return [x / CONFIG.world * S * 0.66, y / CONFIG.world * S];
+}
+function drawMinimap() {
+  const S = 264;
+  mm.clearRect(0, 0, S, S);
+  mm.fillStyle = '#118ab2'; mm.fillRect(0, 0, S, S);
+  mm.fillStyle = '#7fb069'; mm.fillRect(0, 0, S * 0.66, S);
+  mm.fillStyle = '#f6e3b4'; mm.fillRect(0, 0, 100 / CONFIG.world * S * 0.66, S);
+  mm.fillStyle = '#86b96a';
+  mm.beginPath(); mm.roundRect(S * 0.70, S * 0.14, S * 0.28, S * 0.72, 14); mm.fill();
+  mm.strokeStyle = '#3d405b'; mm.lineWidth = 5;
+  for (const c of CONFIG.roadCenters) {
+    let a = mapXY(c, 0, S), b = mapXY(c, CONFIG.world, S);
+    mm.beginPath(); mm.moveTo(a[0], a[1]); mm.lineTo(b[0], b[1]); mm.stroke();
+    a = mapXY(0, c, S); b = mapXY(CONFIG.world, c, S);
+    mm.beginPath(); mm.moveTo(a[0], a[1]); mm.lineTo(b[0], b[1]); mm.stroke();
+  }
+  mm.lineWidth = 4;
+  for (const c of CORAL.roadsX) {
+    const a = mapXY(c, CORAL.y0, S), b = mapXY(c, CORAL.y1, S);
+    mm.beginPath(); mm.moveTo(a[0], a[1]); mm.lineTo(b[0], b[1]); mm.stroke();
+  }
+  for (const c of CORAL.roadsY) {
+    const a = mapXY(CORAL.x0, c, S), b = mapXY(CORAL.x1, c, S);
+    mm.beginPath(); mm.moveTo(a[0], a[1]); mm.lineTo(b[0], b[1]); mm.stroke();
+  }
+  mm.fillStyle = '#fff'; mm.font = '900 11px sans-serif'; mm.textAlign = 'center';
+  mm.fillText('PALMPORT', S * 0.33, 14);
+  mm.fillText('CORAL', S * 0.84, S * 0.10);
+  mm.fillText('CAY', S * 0.84, S * 0.10 + 12);
+  const dot = (x, y, color, r) => { const pt = mapXY(x, y, S); mm.fillStyle = color; mm.beginPath(); mm.arc(pt[0], pt[1], r, 0, Math.PI * 2); mm.fill(); };
+  dot(CONFIG.garage.x, CONFIG.garage.y, '#06d6a0', 5);
+  CONFIG.resprays.forEach(r => dot(r.x, r.y, '#c77dff', 4));
+  dot(FERRY.main.x, FERRY.main.y, '#4cc9f0', 5);
+  dot(FERRY.coral.x, FERRY.coral.y, '#4cc9f0', 5);
   if (G.job) {
     const t = G.job.phase === 'pickup' ? G.job.pickup : G.job.drop;
-    dot(t.x, t.y, '#ffd166', 7 + Math.sin(G.time * 6) * 2);
+    dot(t.x, t.y, '#ffd166', 6 + Math.sin(G.time * 6) * 2);
   }
-  for (const cop of G.police) dot(cop.x, cop.y, Math.floor(G.time * 6) % 2 ? '#ff5964' : '#4cc9f0', 5);
-  for (const ramp of RAMPS) dot(ramp.x, ramp.y, '#ffffff', 3);
-  dot(1650, BRIDGE.y, bridgeStateAt(G.playClock).phase === 'open' ? '#ff5964' : '#4cc9f0', 5);
-  dot(TRAIN.x, TRAIN.y, trainStateAt(G.playClock).phase === 'clear' ? '#e9c46a' : '#ff5964', 5);
-  for (const sp of G.spikes) dot(sp.x + sp.w / 2, sp.y + sp.h / 2, '#ff7b54', 5);
-  if (districtLevel(save.districtRespect.market || 0) >= 1) dot(1200, 1200, '#ffd166', 5);
-  for (const cam of CAMERAS) if (save.camerasSeen.includes(cam.id)) dot(cam.x, cam.y, '#ff5964', 4);
-  for (const zone of DRIFT_ZONES) dot(zone.x, zone.y, '#4cc9f0', 4);
-  for (const biz of BUSINESSES) if (save.businesses[biz.id]) dot(biz.x, biz.y, '#06d6a0', 5);
-  for (const tok of FESTIVAL_TOKENS) if (!save.festival.found.includes(tok.id)) dot(tok.x, tok.y, currentFestival().color, 4);
-  if (G.boss.active && G.boss.car) dot(G.boss.car.x, G.boss.car.y, '#ffd166', 7);
-  if (G.classRace) { const race = CLASS_RACES.find(r => r.id === G.classRace.id); if (race) dot(race.to.x, race.to.y, '#8be9c9', 7); }
-  if (G.rival.car) dot(G.rival.car.x, G.rival.car.y, '#c77dff', 6);
-  if (G.rival.state === 'racing' && G.rival.checkpoint) dot(G.rival.checkpoint.x, G.rival.checkpoint.y, '#e0aaff', 7);
-  if (G.policeSearch.searching && G.policeSearch.lastSeen) dot(G.policeSearch.lastSeen.x, G.policeSearch.lastSeen.y, '#4cc9f0', 6);
+  for (const cop of G.police) dot(cop.x, cop.y, Math.floor(G.time * 6) % 2 ? '#ff5964' : '#4cc9f0', 4);
+  for (const cam of CAMERAS) if (save.camerasSeen.includes(cam.id)) dot(cam.x, cam.y, '#ff5964', 3);
+  for (const zone of DRIFT_ZONES) dot(zone.x, zone.y, '#4cc9f0', 3);
+  for (const biz of BUSINESSES) if (save.businesses[biz.id]) dot(biz.x, biz.y, '#06d6a0', 4);
+  for (const tok of FESTIVAL_TOKENS) if (!save.festival.found.includes(tok.id)) dot(tok.x, tok.y, currentFestival().color, 3);
+  if (treasureAvailableToday()) { const spot = todaysTreasure(); dot(spot.x, spot.y, '#ffd166', 5); }
+  if (save.story.completed.includes('ch12') && !save.phantom.claimed) {
+    for (const clue of CLUES) if (!save.phantom.clues.includes(clue.id)) dot(clue.x, clue.y, '#4cc9f0', 4);
+  }
+  if (G.escort.state === 'active' && G.escort.car) dot(G.escort.car.x, G.escort.car.y, '#ffffff', 6);
+  if (G.boss.active && G.boss.car) dot(G.boss.car.x, G.boss.car.y, '#ffd166', 6);
+  if (G.classRace) { const race = CLASS_RACES.find(r => r.id === G.classRace.id); if (race) dot(race.to.x, race.to.y, '#8be9c9', 6); }
+  if (G.rival.car) dot(G.rival.car.x, G.rival.car.y, '#c77dff', 5);
+  if (G.rival.state === 'racing' && G.rival.checkpoint) dot(G.rival.checkpoint.x, G.rival.checkpoint.y, '#e0aaff', 6);
   if (G.player) {
+    const pt = mapXY(G.player.x, G.player.y, S);
     mm.save();
-    mm.translate(G.player.x * k, G.player.y * k);
+    mm.translate(pt[0], pt[1]);
     mm.rotate(G.player.angle);
     mm.fillStyle = '#fff';
-    mm.beginPath(); mm.moveTo(9, 0); mm.lineTo(-6, -6); mm.lineTo(-6, 6); mm.closePath(); mm.fill();
+    mm.beginPath(); mm.moveTo(8, 0); mm.lineTo(-5, -5); mm.lineTo(-5, 5); mm.closePath(); mm.fill();
     mm.strokeStyle = '#14213d'; mm.lineWidth = 2; mm.stroke();
     mm.restore();
   }
@@ -3433,6 +4100,9 @@ function showTitle() {
     (offlineAmt ? '<p class="tagline" style="color:#8be9c9">Welcome back. Your businesses earned ' + money(offlineAmt) + ' while you were away, banked.</p>' : '') +
     '<p class="tagline" style="font-size:14px;color:' + fest.color + '">' + fest.name + ' week: ' + fest.desc + '. Find 5 festival tokens.</p>' +
     (save.story.badge ? '<p class="tagline" style="font-size:14px;color:#f72585">Title badge: Legend of Palmport</p>' : '') +
+    (save.prestige.tier > 0 ? '<p class="tagline" style="font-size:14px;color:#4cc9f0">Legend prestige tier ' + save.prestige.tier + ', job pay x' + prestigeMultiplier(save.prestige.tier).toFixed(2) + '</p>' : '') +
+    '<p class="tagline" style="font-size:14px;color:#ffd166">' + (treasureAvailableToday() ? 'Daily treasure: ' + todaysTreasure().riddle + ' Dig at the X on the map.' : 'Daily treasure dug. Treasure streak day ' + save.treasure.streak + '.') + '</p>' +
+    (save.phantom.claimed ? '<p class="tagline" style="font-size:14px;color:#4cc9f0">Palmport Phantom owned, the ninth car.</p>' : (save.story.completed.includes('ch12') ? '<p class="tagline" style="font-size:14px;color:#4cc9f0">Phantom clues found ' + save.phantom.clues.length + '/3 across Palmport and Coral Cay.</p>' : '')) +
     '<button class="bigbtn" id="m-play">PLAY</button>' +
     '<button class="bigbtn alt" id="m-daily">DAILY JOB' + (ds.doneToday ? ' (done today)' : ' - ' + money(ds.reward)) + '</button>' +
     '<div class="rowbtns"><button class="bigbtn ghost" id="m-challenges">Challenges</button>' +
@@ -3445,7 +4115,7 @@ function showTitle() {
     '<button class="bigbtn ghost" id="m-business">Businesses</button>' +
     '<button class="bigbtn ghost" id="m-legends">Legends</button>' +
     '<button class="bigbtn ghost" id="m-races">Class races</button></div>' +
-    '<p class="tagline" style="font-size:13px">Banked ' + money(save.cash) + ' &middot; Jobs done ' + save.stats.jobsDone + ' &middot; Respect ' + (save.respect || 0) + ' &middot; Golden palms ' + save.collectibles.length + '/10 &middot; Daily streak ' + save.daily.streak + '</p>' +
+    '<p class="tagline" style="font-size:13px">Banked ' + money(save.cash) + ' &middot; Jobs done ' + save.stats.jobsDone + ' &middot; Respect ' + (save.respect || 0) + ' &middot; Golden palms ' + save.collectibles.length + '/15 &middot; Daily streak ' + save.daily.streak + '</p>' +
     '</div></div>';
   $('m-play').onclick = () => { AudioSys.init(); AudioSys.click(); startPlaying(); };
   $('m-daily').onclick = () => { AudioSys.init(); AudioSys.click(); showDaily(); };
@@ -3639,7 +4309,7 @@ function showLegends(backTo) {
     '<div class="screen"><div class="panel">' +
     '<h2>Palmport Legends</h2>' +
     '<p class="tagline">Local legends table, resets every week. Your score: <b style="color:#ffd166">' + playerLegendScore().toLocaleString('en-US') + '</b> from respect, challenges, story, achievements, rival wins and boss escapes.</p>' +
-    rows.map(r => '<div class="ach' + (r.you ? ' got' : '') + '"><b>#' + r.rank + ' ' + r.name + '</b> - ' + r.score.toLocaleString('en-US') + ' points' + (r.you ? ' (that is you)' : '') + '</div>').join('') +
+    rows.map(r => '<div class="ach' + (r.you ? ' got' : '') + '"><b>#' + r.rank + ' ' + r.name + '</b> - ' + r.score.toLocaleString('en-US') + ' points' + (r.you ? ' (that is you)' + (save.prestige.tier > 0 ? ' [Prestige Tier ' + save.prestige.tier + ']' : '') : '') + '</div>').join('') +
     '<p class="tagline" style="font-size:14px;color:' + fest.color + '">' + fest.name + ' week: ' + fest.desc + '. Festival tokens ' + save.festival.found.length + '/5.</p>' +
     '<button class="bigbtn" id="leg-back">BACK</button>' +
     '</div></div>';
@@ -3721,12 +4391,15 @@ function showGarage(backTo) {
   const carCards = CARS.map(c => {
     const owned = save.ownedCars.includes(c.id);
     const isSel = sel === c.id;
+    const lockedLegend = c.legendary && !owned;
     const heatNote = c.heat < 0.95 ? 'Low profile, heat cools fast' : c.heat > 1.15 ? 'Flashy, heat rises fast' : 'Balanced heat profile';
     return '<div class="carcard' + (isSel ? ' sel' : '') + '">' +
-      '<h3><span style="display:inline-block;width:16px;height:16px;border-radius:4px;background:' + (save.paints[c.id] || c.color) + ';vertical-align:-2px;margin-right:7px"></span>' + c.name + '</h3>' +
+      '<h3><span style="display:inline-block;width:16px;height:16px;border-radius:4px;background:' + (lockedLegend ? '#14213d' : (save.paints[c.id] || c.color)) + ';vertical-align:-2px;margin-right:7px"></span>' + c.name + (lockedLegend ? ' (LOCKED)' : '') + '</h3>' +
       statBar('Speed', c.top / 540) + statBar('Grip', c.grip / 1.25) + statBar('Armour', c.armour / 1.8) +
-      '<div class="stat"><span>' + heatNote + '</span></div>' +
-      (owned
+      '<div class="stat"><span>' + (lockedLegend ? 'Legendary ninth car. Finish story chapter 12, find 3 clue markers across Palmport and Coral Cay (' + save.phantom.clues.length + '/3 found), then deliver the brass key to the Coral Cay Beach Club in 90 seconds. Heat rises fast.' : heatNote) + '</span></div>' +
+      (lockedLegend
+        ? '<button class="buybtn" disabled>LOCKED: FIND THE 3 CLUES</button>'
+        : owned
         ? '<button class="buybtn owned" data-car="' + c.id + '" ' + (isSel ? 'disabled' : '') + '>' + (isSel ? 'SELECTED' : 'DRIVE THIS') + '</button>'
         : '<button class="buybtn" data-buy="' + c.id + '" ' + (save.cash < c.price ? 'disabled' : '') + '>BUY ' + money(c.price) + '</button>') +
       '</div>';
@@ -3787,9 +4460,9 @@ function showGarage(backTo) {
     '<div><input class="plateinput" id="plate-input" maxlength="8" value="' + save.custom.plate + '"></div>' +
     '<div class="rowbtns"><button class="bigbtn ghost" id="plate-set">Set plate ' + money(PLATE_PRICE) + '</button></div>' +
     '<p class="helptext" style="font-size:13px;text-align:center" id="plate-msg"></p>' +
-    '<h2 style="font-size:20px;margin-top:12px">Golden palms ' + save.collectibles.length + '/10</h2>' +
+    '<h2 style="font-size:20px;margin-top:12px">Golden palms ' + save.collectibles.length + '/15</h2>' +
     '<div class="palmgrid">' + palmIcons + '</div>' +
-    '<p class="helptext" style="font-size:13px;text-align:center">Ten golden palms hide around Palmport. Each pays $250 unbanked, the last adds a $2,500 completion bonus.</p>' +
+    '<p class="helptext" style="font-size:13px;text-align:center">Fifteen golden palms hide around Palmport and Coral Cay. Each pays $250 unbanked, the last adds a $2,500 completion bonus.</p>' +
     '<h2 style="font-size:20px;margin-top:12px">Achievements</h2>' + ach +
     '<button class="bigbtn" id="g-back">' + (backTo === 'title' ? 'BACK' : 'BACK TO DRIVING') + '</button>' +
     '</div></div>';
@@ -3800,7 +4473,7 @@ function showGarage(backTo) {
   });
   root.querySelectorAll('[data-buy]').forEach(el => el.onclick = () => {
     const c = CARS.find(x => x.id === el.dataset.buy);
-    if (c && save.cash >= c.price && !save.ownedCars.includes(c.id)) {
+    if (c && !c.legendary && save.cash >= c.price && !save.ownedCars.includes(c.id)) {
       save.cash -= c.price;
       save.ownedCars.push(c.id);
       save.currentCar = c.id;
@@ -3911,7 +4584,7 @@ function showStats(backTo) {
     box('x' + (st.bestCombo || 0), 'BEST COMBO') +
     box((st.longestEscapeSec || 0) + 's', 'LONGEST ESCAPE') +
     box(st.busts, 'TOTAL BUSTS') +
-    box(save.collectibles.length + '/10', 'GOLDEN PALMS') +
+    box(save.collectibles.length + '/15', 'GOLDEN PALMS') +
     box(save.respect || 0, 'RESPECT') +
     box(st.jobsDone, 'JOBS DONE') +
     box(st.escapes, 'ESCAPES') +
@@ -3923,10 +4596,16 @@ function showStats(backTo) {
     box(save.ghost ? save.ghost.seconds + 's' : 'none', 'GHOST BEST HOT RUN') +
     box(save.story.completed.length + '/12', 'STORY CHAPTERS') +
     box(save.boss.escapes || 0, 'CHIEF VENN ESCAPES') +
-    box(DRIFT_ZONES.reduce((n, z) => n + (save.driftMedals[z.id] || 0), 0) + '/15', 'DRIFT MEDALS') +
-    box(BUSINESSES.filter(b => save.businesses[b.id]).length + '/4', 'BUSINESSES OWNED') +
+    box(DRIFT_ZONES.reduce((n, z) => n + (save.driftMedals[z.id] || 0), 0) + '/18', 'DRIFT MEDALS') +
+    box(BUSINESSES.filter(b => save.businesses[b.id]).length + '/5', 'BUSINESSES OWNED') +
     box('#' + (legendRows(playerLegendScore(), weekNumber(new Date())).find(r => r.you) || {}).rank, 'LEGENDS RANK') +
     box(save.festival.found.length + '/5', 'FESTIVAL TOKENS') +
+    box(save.stats.ferryTrips || 0, 'FERRY TRIPS') +
+    box(save.stats.escorts || 0, 'ESCORTS CLEARED') +
+    box((save.stats.treasures || 0) + ' (streak ' + save.treasure.streak + ')', 'TREASURES DUG') +
+    box(save.phantom.claimed ? 'OWNED' : save.phantom.clues.length + '/3 clues', 'PALMPORT PHANTOM') +
+    box(save.prestige.tier + ' (pay x' + prestigeMultiplier(save.prestige.tier).toFixed(2) + ')', 'PRESTIGE TIER') +
+    box(stationById(save.settings.radio).name, 'RADIO STATION') +
     '</div>' +
     '<h2 style="font-size:20px">District respect</h2>' +
     DISTRICTS.map(d => {
@@ -3960,6 +4639,7 @@ function showSettings(backTo) {
     '<div class="setrow"><span>Touch steering</span><button class="toggle' + (s.touchScheme === 'drag' ? ' on' : '') + '" id="s-touch">' + (s.touchScheme === 'drag' ? 'DRAG' : 'BUTTONS') + '</button></div>' +
     '<div class="setrow"><span>Mouse hold to steer</span><button class="toggle' + (s.pointerSteer ? ' on' : '') + '" id="s-pointer">' + (s.pointerSteer ? 'ON' : 'OFF') + '</button></div>' +
     '<div class="setrow"><span>Ghost best Hot Run</span><button class="toggle' + (s.ghost ? ' on' : '') + '" id="s-ghost">' + (s.ghost ? 'ON' : 'OFF') + '</button></div>' +
+    '<div class="setrow"><span>Radio station (R in game)</span><button class="toggle on" id="s-radio">' + stationById(s.radio).name.toUpperCase() + '</button></div>' +
     '<button class="bigbtn" id="s-back">BACK</button>' +
     '</div></div>';
   $('s-music').oninput = e => { s.music = e.target.value / 100; AudioSys.init(); AudioSys.applyVolumes(); persist(); };
@@ -3969,6 +4649,7 @@ function showSettings(backTo) {
   $('s-touch').onclick = () => { s.touchScheme = s.touchScheme === 'drag' ? 'buttons' : 'drag'; persist(); showSettings(backTo); };
   $('s-pointer').onclick = () => { s.pointerSteer = !s.pointerSteer; persist(); showSettings(backTo); };
   $('s-ghost').onclick = () => { s.ghost = !s.ghost; if (!s.ghost) G.ghostPlay = null; persist(); showSettings(backTo); };
+  $('s-radio').onclick = () => { AudioSys.init(); switchRadioStation(); showSettings(backTo); };
   $('s-back').onclick = () => {
     AudioSys.click();
     if (backTo === 'title') showTitle();
@@ -3990,7 +4671,7 @@ function showHelp(backTo) {
     '<p><b>Job variety:</b> VIP fares pay an 80 percent bonus with zero crashes. Fragile loads pay up to 50 percent for smooth driving. Chain 3 jobs without banking for x1.5 pay plus $300.</p>' +
     '<p><b>City events:</b> Golden Hour Rush doubles fare pay, Police Shift Change cools heat 3 times faster, Market Festival boosts delivery pay. Watch the banner.</p>' +
     '<p><b>Rival:</b> Vex Marlowe challenges you to checkpoint races for cash and respect. She gets faster every time you beat her. Press R to accept.</p>' +
-    '<p><b>Secrets:</b> the market alley and dock lane are shortcuts. Ten golden palms hide around the city, $250 each and $2,500 for the full set.</p>' +
+    '<p><b>Secrets:</b> the market alley and dock lane are shortcuts. Fifteen golden palms hide around Palmport and Coral Cay, $250 each and $2,500 for the full set.</p>' +
     '<p><b>Challenges and crew:</b> six challenge cards pay banked cash and respect, claim them from the board. Hire Mira, Bruno and Sable for slower heat, a daily free respray and better job pay. Bonuses stack.</p>' +
     '<p><b>Rain:</b> coastal showers make roads slippery, combo pays 1.5 times and police slow down. Drift more, brake earlier.</p>' +
     '<p><b>Bridge and train:</b> jump the open harbour drawbridge at speed for a stunt bonus. Wait politely at the dock crossing for a patience bonus, or time the rails for more. Both are cartoon safe.</p>' +
@@ -4001,15 +4682,53 @@ function showHelp(backTo) {
     '<p><b>Story:</b> 12 chapters with crew, rival and chief dialogue. Objectives pay banked cash and respect, replays pay 25 percent. Finish chapter 12 for Legend Magenta paint and the Legend of Palmport badge.</p>' +
     '<p><b>Boss pursuit:</b> escape 5 stars or finish story chapters 7 and 12 and Chief Dario Venn leads a special pursuit with roadblock waves and the spotlight. Escape him for $2,500 unbanked. Ten minute cooldown between boss pursuits.</p>' +
     '<p><b>Speed cameras:</b> marked zones, limit 260. Speeding through flashes, adds heat and fines unbanked cash. Slow down and clean passes count toward Slow Down Hero. Seen cameras show on the minimap.</p>' +
-    '<p><b>Drift zones:</b> five marked sections. Drift inside to score, bronze silver and gold medals pay first time each. Best scores are saved.</p>' +
-    '<p><b>Businesses:</b> buy the beach kiosk, market stall, car wash and warehouse share. They pay banked income every 3 minutes of play and half rate while you are away, capped at 8 hours. Upgrade each once.</p>' +
+    '<p><b>Drift zones:</b> six marked sections, five in Palmport and one on Coral Cay. Drift inside to score, bronze silver and gold medals pay first time each. Best scores are saved.</p>' +
+    '<p><b>Businesses:</b> buy the beach kiosk, market stall, car wash, warehouse share and Coral Cay Beach Club. They pay banked income every 3 minutes of play and half rate while you are away, capped at 8 hours. Upgrade each once.</p>' +
     '<p><b>Legends and festival:</b> the Palmport Legends table is local and resets weekly, climb it with respect, challenges, story and boss escapes. Each week a festival boosts job pay in one district and hides 5 tokens.</p>' +
     '<p><b>Class races:</b> Compact, Sport and Elite point to point races against par time, free entry, so slower cars stay useful.</p>' +
-    '<p><b>Keys:</b> WASD or arrows drive, Space drift, Shift nitro, E interact, R accept rival race, H horn, F photo, C challenges, G map, M mute, P pause. Touch buttons appear on phones.</p>' +
+    '<p><b>Coral Cay:</b> ride the ferry from the docks for $150 banked (half price at Coral Cay respect level 1), 3 second crossing. The island has its own roads, beach club, lighthouse, island job drops, 5 more golden palms (15 total), a drift zone and the Coral Cay Beach Club business. Police patrols are lighter there, but your heat travels with you. Ferry back from the south dock.</p>' +
+    '<p><b>Palmport Phantom:</b> the secret ninth car. Finish story chapter 12, find 3 clue markers across both islands, then deliver the brass key to the Coral Cay Beach Club in 90 seconds. Fast and flashy, heat rises quickly.</p>' +
+    '<p><b>Escorts:</b> an ambulance or fire truck sometimes needs a clear route. Honk with H near the blocking cars inside 75 seconds for $600 unbanked and 15 respect. No penalty if you miss it.</p>' +
+    '<p><b>Daily treasure:</b> one riddle a day on the title screen, dig at the X on the map with E. Streak pay $400, $550, $750, then $1,000 a day.</p>' +
+    '<p><b>Rush hour:</b> every 4 minutes the streets pack for 75 seconds. Traffic is slower and heavier, job pay x1.3. Route choice matters.</p>' +
+    '<p><b>Legend prestige:</b> after the story plus Legends number 1 or 250 respect, the pause menu offers prestige. Cash and cars reset to starter, upgrades and paints clear, businesses drop one level, achievements, palms, story and respect stay. Permanent job pay +25 percent per tier. Optional, never forced.</p>' +
+    '<p><b>Radio:</b> Coastal Chill, Sunset Drive and Night Pursuit. Press R to switch station (R accepts a rival race first when challenged), or pick in Settings. DJ lines pop up on the radio feed.</p>' +
+    '<p><b>Keys:</b> WASD or arrows drive, Space drift, Shift nitro, E interact and dig and ferry, R accept rival race or switch radio, H horn and escort clear, F photo, C challenges, G map, M mute, P pause. Touch buttons appear on phones.</p>' +
     '</div>' +
     '<button class="bigbtn" id="h-back">BACK</button>' +
     '</div></div>';
   $('h-back').onclick = () => { AudioSys.click(); if (backTo === 'title') showTitle(); else { hideScreen(); G.screen = 'playing'; showHud(true); } };
+}
+function showPrestige() {
+  G.screen = 'prestige';
+  const eligible = canPrestige();
+  const nextTier = save.prestige.tier + 1;
+  const rows = [
+    ['RESETS', 'Banked cash back to ' + money(CONFIG.startCash) + ', unbanked cash cleared'],
+    ['RESETS', 'Car ownership back to the starter Palm Buggy. The Phantom must be earned again'],
+    ['RESETS', 'All upgrades, paints and owned paints cleared'],
+    ['KEEPS', 'Achievements, golden palms, story, respect, crew, district respect, daily and treasure streaks'],
+    ['KEEPS', 'Businesses stay open, each drops one level, minimum level 1'],
+    ['GAINS', 'Legend badge tier ' + nextTier + ' and permanent job pay x' + prestigeMultiplier(nextTier).toFixed(2) + ' (currently x' + prestigeMultiplier(save.prestige.tier).toFixed(2) + ')']
+  ];
+  root.innerHTML =
+    '<div class="screen"><div class="panel wide">' +
+    '<h2>Legend prestige</h2>' +
+    '<p class="tagline">' + (eligible
+      ? 'You qualify: story complete and ' + (currentLegendRank() === 1 ? 'Legends number 1' : 'respect ' + save.respect + ' (needs ' + PRESTIGE.respectNeeded + ')') + '. Prestige is optional, never forced.'
+      : 'Not yet. Prestige needs story chapter 12 complete plus Legends number 1 or ' + PRESTIGE.respectNeeded + ' respect. Your respect: ' + save.respect + ', legends rank #' + currentLegendRank() + '.') + '</p>' +
+    rows.map(r => '<div class="ach"><b>' + r[0] + '</b> - ' + r[1] + '</div>').join('') +
+    '<button class="bigbtn" id="pr-confirm" ' + (eligible ? '' : 'disabled') + '>CONFIRM PRESTIGE TIER ' + nextTier + '</button>' +
+    '<button class="bigbtn ghost" id="pr-cancel">CANCEL, KEEP MY PROGRESS</button>' +
+    '</div></div>';
+  $('pr-cancel').onclick = () => { AudioSys.click(); toast('Prestige cancelled. Nothing changed.'); hideScreen(); G.screen = 'playing'; showHud(true); };
+  $('pr-confirm').onclick = () => {
+    if (applyPrestige()) {
+      hideScreen(); G.screen = 'playing'; showHud(true);
+      banner('LEGEND PRESTIGE TIER ' + save.prestige.tier, 'Fresh start, permanent job pay x' + prestigeMultiplier(save.prestige.tier).toFixed(2) + '. Businesses stayed open at reduced level.');
+      AudioSys.jobDone();
+    }
+  };
 }
 function showPause() {
   if (G.screen !== 'playing') return;
@@ -4029,7 +4748,8 @@ function showPause() {
     '<button class="bigbtn ghost" id="p-story">Story</button>' +
     '<button class="bigbtn ghost" id="p-business">Businesses</button>' +
     '<button class="bigbtn ghost" id="p-legends">Legends</button>' +
-    '<button class="bigbtn ghost" id="p-races">Class races</button></div>' +
+    '<button class="bigbtn ghost" id="p-races">Class races</button>' +
+    '<button class="bigbtn ghost" id="p-prestige">Legend prestige</button></div>' +
     '<button class="bigbtn ghost" id="p-quit">Quit to menu</button>' +
     '</div></div>';
   $('p-resume').onclick = () => { AudioSys.click(); hideScreen(); G.screen = 'playing'; };
@@ -4045,6 +4765,7 @@ function showPause() {
   $('p-business').onclick = () => { AudioSys.click(); showBusinesses('playing'); };
   $('p-legends').onclick = () => { AudioSys.click(); showLegends('playing'); };
   $('p-races').onclick = () => { AudioSys.click(); showRaces('playing'); };
+  $('p-prestige').onclick = () => { AudioSys.click(); showPrestige(); };
   $('p-quit').onclick = () => { AudioSys.click(); AudioSys.silence(); persist(); showTitle(); };
 }
 function showBusted(lost, fine) {
@@ -4089,21 +4810,44 @@ function toggleBigMap(force) {
   el.classList.toggle('hidden', !show);
   if (show) {
     const c = $('bigmapcanvas'), g = c.getContext('2d');
-    const S = 720, k = S / CONFIG.world;
-    g.fillStyle = '#7fb069'; g.fillRect(0, 0, S, S);
-    g.fillStyle = '#118ab2'; g.fillRect(0, 0, 100 * k, S);
-    g.fillStyle = '#f6e3b4'; g.fillRect(100 * k, 0, 52 * k, S);
-    g.strokeStyle = '#3d405b'; g.lineWidth = CONFIG.roadWidth * k;
+    const S = 720;
+    const XY = (x, y) => mapXY(x, y, S);
+    g.fillStyle = '#118ab2'; g.fillRect(0, 0, S, S);
+    g.fillStyle = '#7fb069'; g.fillRect(0, 0, S * 0.66, S);
+    g.fillStyle = '#f6e3b4'; g.fillRect(0, 0, 100 / CONFIG.world * S * 0.66, S);
+    g.fillStyle = '#86b96a';
+    g.beginPath(); g.roundRect(S * 0.70, S * 0.14, S * 0.28, S * 0.72, 36); g.fill();
+    g.strokeStyle = '#3d405b'; g.lineWidth = 13;
     for (const rc of CONFIG.roadCenters) {
-      g.beginPath(); g.moveTo(rc * k, 0); g.lineTo(rc * k, S); g.stroke();
-      g.beginPath(); g.moveTo(0, rc * k); g.lineTo(S, rc * k); g.stroke();
+      let a = XY(rc, 0), b = XY(rc, CONFIG.world);
+      g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+      a = XY(0, rc); b = XY(CONFIG.world, rc);
+      g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+    }
+    g.lineWidth = 11;
+    for (const rc of CORAL.roadsX) {
+      const a = XY(rc, CORAL.y0), b = XY(rc, CORAL.y1);
+      g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+    }
+    for (const rc of CORAL.roadsY) {
+      const a = XY(CORAL.x0, rc), b = XY(CORAL.x1, rc);
+      g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
     }
     g.fillStyle = 'rgba(255,255,255,0.75)';
-    for (const b of buildings) g.fillRect(b.x * k, b.y * k, b.w * k, b.h * k);
+    for (const b of buildings) {
+      const pt = XY(b.x, b.y);
+      const sc = b.x >= 2700 ? S * 0.28 / (CORAL.x1 - CORAL.x0) : S * 0.66 / CONFIG.world;
+      g.fillRect(pt[0], pt[1], Math.max(2, b.w * sc), Math.max(2, b.h * sc));
+    }
+    g.fillStyle = '#fff'; g.font = '900 24px sans-serif'; g.textAlign = 'center';
+    g.fillText('PALMPORT', S * 0.33, 34);
+    g.font = '900 20px sans-serif';
+    g.fillText('CORAL CAY', S * 0.84, S * 0.10);
     const label = (x, y, text, color) => {
-      g.fillStyle = color; g.beginPath(); g.arc(x * k, y * k, 9, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#14213d'; g.font = '900 17px sans-serif'; g.textAlign = 'center';
-      g.fillText(text, x * k, y * k - 15);
+      const pt = XY(x, y);
+      g.fillStyle = color; g.beginPath(); g.arc(pt[0], pt[1], 8, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#14213d'; g.font = '900 14px sans-serif'; g.textAlign = 'center';
+      g.fillText(text, pt[0], pt[1] - 13);
     };
     label(CONFIG.garage.x, CONFIG.garage.y, 'GARAGE', '#06d6a0');
     CONFIG.resprays.forEach(r => label(r.x, r.y, 'RESPRAY', '#c77dff'));
@@ -4116,9 +4860,10 @@ function toggleBigMap(force) {
       const text = name + ' Lv' + lvl + ' (' + (save.districtRespect[id] || 0) + ')';
       g.font = '900 15px sans-serif';
       const w = g.measureText(text).width + 18;
-      g.beginPath(); g.roundRect(x * k - w / 2, y * k - 16, w, 30, 9); g.fill();
+      const pt = XY(x, y);
+      g.beginPath(); g.roundRect(pt[0] - w / 2, pt[1] - 16, w, 30, 9); g.fill();
       g.fillStyle = lvl >= 1 ? '#ffd166' : '#dbe7ff'; g.textAlign = 'center';
-      g.fillText(text, x * k, y * k + 4);
+      g.fillText(text, pt[0], pt[1] + 4);
     };
     dlabel(300, 1350, 'beach', 'SUNSHORE BEACH');
     dlabel(1200, 840, 'market', 'OLD MARKET');
@@ -4134,9 +4879,16 @@ function toggleBigMap(force) {
       const t = G.job.phase === 'pickup' ? G.job.pickup : G.job.drop;
       label(t.x, t.y, G.job.phase === 'pickup' ? 'PICKUP' : 'DROP OFF', '#ffd166');
     }
-    for (const cop of G.police) { g.fillStyle = '#ff5964'; g.beginPath(); g.arc(cop.x * k, cop.y * k, 7, 0, Math.PI * 2); g.fill(); }
+    label(FERRY.main.x, FERRY.main.y, 'FERRY', '#4cc9f0');
+    label(FERRY.coral.x, FERRY.coral.y, 'FERRY', '#4cc9f0');
+    label(CORAL.beachClub.x, CORAL.beachClub.y, 'BEACH CLUB', '#06d6a0');
+    label(CORAL.lighthouse.x, CORAL.lighthouse.y, 'LIGHTHOUSE', '#ffffff');
+    dlabel(3450, 1725, 'coral', 'CORAL CAY');
+    if (treasureAvailableToday()) { const spot = todaysTreasure(); label(spot.x, spot.y, 'TREASURE X', '#ffd166'); }
+    for (const cop of G.police) { const pt = XY(cop.x, cop.y); g.fillStyle = '#ff5964'; g.beginPath(); g.arc(pt[0], pt[1], 7, 0, Math.PI * 2); g.fill(); }
     if (G.player) {
-      g.save(); g.translate(G.player.x * k, G.player.y * k); g.rotate(G.player.angle);
+      const pt = XY(G.player.x, G.player.y);
+      g.save(); g.translate(pt[0], pt[1]); g.rotate(G.player.angle);
       g.fillStyle = '#fff'; g.beginPath(); g.moveTo(14, 0); g.lineTo(-9, -9); g.lineTo(-9, 9); g.closePath(); g.fill();
       g.strokeStyle = '#14213d'; g.lineWidth = 3; g.stroke(); g.restore();
     }
@@ -4169,8 +4921,11 @@ window.addEventListener('keydown', e => {
     else if (G.screen === 'paused') { hideScreen(); G.screen = 'playing'; }
   }
   if (key === 'j' && G.screen === 'playing' && !G.job) showOffers();
-  if (key === 'r' && G.screen === 'playing') acceptRivalRace();
-  if (key === 'h' && G.screen === 'playing') { AudioSys.init(); AudioSys.horn(save.custom.horn); }
+  if (key === 'r' && G.screen === 'playing') {
+    if (G.rival.state === 'prompt') acceptRivalRace();
+    else switchRadioStation();
+  }
+  if (key === 'h' && G.screen === 'playing') { AudioSys.init(); AudioSys.horn(save.custom.horn); escortHonk(); }
   if (key === 'f' && G.screen === 'playing') showPhoto();
   if (key === 'c' && G.screen === 'playing') showChallenges('playing');
 });
@@ -4209,7 +4964,8 @@ function step(dt) {
   if (G.screen === 'playing' && G.player) {
     G.trafficHitCd -= dt; G.buildingHitCd -= dt; G.nearMissCd -= dt;
     G.playClock += dt;
-    const drive = updatePlayer(dt);
+    updateFerry(dt);
+    const drive = G.ferry.riding ? { fSpeed: 0, offroad: false, usingNitro: false, drifting: false } : updatePlayer(dt);
     updateTraffic(dt);
     const nearestCop = updateHeat(dt, drive);
     if (G.screen === 'playing') {
@@ -4231,6 +4987,11 @@ function step(dt) {
       updateBusinesses(dt);
       updateFestivalTokens();
       updateClassRace(dt);
+      updateClues();
+      updatePhantomRun(dt);
+      updateEscort(dt);
+      updateRush(dt);
+      updateDj(dt);
       if (G.festivalFlash > 0) G.festivalFlash -= dt;
     }
     if (G.tutorialStep === 1 && speedOf(G.player) > 120) {
@@ -4528,6 +5289,65 @@ function runAutotest() {
     const r3migrated = validateSave(JSON.parse('{"version":1,"cash":5555,"ownedCars":["buggy","coupe"],"currentCar":"coupe","stats":{"jobsDone":30},"collectibles":["palm1"],"respect":50,"challenges":{"board":["hot3"],"progress":{},"completed":2},"crew":["lookout"]}'));
     check('round 2 save migrates to round 3', r3migrated.cash === 5555 && r3migrated.story.completed.length === 0 && r3migrated.boss.escapes === 0 &&
       Object.keys(r3migrated.businesses).length === 0 && r3migrated.festival.found.length === 0 && r3migrated.crew.includes('lookout'), '');
+    /* Enhancement round 4 checks */
+    G.heat = 0; G.stars = 0; G.police = []; G.job = null;
+    save.cash = 5000;
+    G.player.x = FERRY.main.x; G.player.y = FERRY.main.y; G.player.vx = 0; G.player.vy = 0;
+    G.heat = 120;
+    const ferryStarted = startFerry();
+    check('ferry starts and charges ticket', ferryStarted && G.ferry.riding && save.cash === 5000 - ferryCost(districtLevel(save.districtRespect.coral || 0)), 'cash ' + save.cash);
+    sim(3.4, {});
+    check('ferry arrives Coral Cay heat carried', areaAt(G.player.x, G.player.y) === 'coral' && save.coral.visited && G.heat > 0 && save.stats.ferryTrips >= 1,
+      'pos ' + Math.round(G.player.x) + ',' + Math.round(G.player.y) + ' heat ' + Math.round(G.heat));
+    G.player.x = FERRY.coral.x; G.player.y = FERRY.coral.y; G.player.vx = 0; G.player.vy = 0;
+    startFerry();
+    sim(3.4, {});
+    check('ferry returns to Palmport', areaAt(G.player.x, G.player.y) === 'main' && save.stats.ferryTrips >= 2, 'trips ' + save.stats.ferryTrips);
+    G.heat = 0; G.stars = 0; G.police = [];
+    save.story.completed = CHAPTERS.map(c => c.id); save.story.badge = true;
+    save.phantom = { clues: ['clue1', 'clue2'], claimed: false };
+    G.player.x = CLUES[2].x; G.player.y = CLUES[2].y; G.player.vx = 0; G.player.vy = 0;
+    updateClues();
+    check('third clue starts phantom delivery', !!G.phantomRun && save.phantom.clues.length === 3, 'timer ' + (G.phantomRun && G.phantomRun.timer));
+    G.player.x = PHANTOM_RUN.drop.x; G.player.y = PHANTOM_RUN.drop.y; G.player.vx = 0; G.player.vy = 0;
+    sim(0.3, {});
+    check('phantom claimed and selected', save.phantom.claimed && save.ownedCars.includes('phantom') && save.currentCar === 'phantom', save.ownedCars.join(','));
+    showGarage('playing');
+    check('garage shows phantom owned', root.innerHTML.includes('Palmport Phantom') && !root.innerHTML.includes('LOCKED: FIND THE 3 CLUES'), '');
+    hideScreen(); G.screen = 'playing'; showHud(true);
+    G.player.x = 150; G.player.y = 1950; G.player.vx = 0; G.player.vy = 0;
+    const escortStarted = startEscort();
+    check('escort event starts with blockers', escortStarted && G.escort.state === 'active' && G.escort.blockers.length === ESCORT.blockers, G.escort.kind);
+    const unbankedBeforeEscort = G.unbanked;
+    for (const b of G.escort.blockers) { G.player.x = b.x; G.player.y = b.y; escortHonk(); }
+    check('escort honk clears route and pays', G.escort.state === 'idle' && G.unbanked === unbankedBeforeEscort + ESCORT.cash && save.stats.escorts >= 1, 'unbanked ' + G.unbanked);
+    save.treasure = { lastDate: null, streak: 0, total: 0 };
+    const spot = todaysTreasure();
+    G.player.x = spot.x; G.player.y = spot.y; G.player.vx = 0; G.player.vy = 0;
+    const unbankedBeforeDig = G.unbanked;
+    const dug = digTreasure();
+    check('treasure dig pays streak day 1', dug && G.unbanked === unbankedBeforeDig + 400 && save.treasure.streak === 1 && !treasureAvailableToday(), spot.place);
+    check('treasure once per day', digTreasure() === false, '');
+    G.playClock = RUSH.startAt + 30;
+    G.rush.active = false;
+    updateRush(0.1);
+    check('rush hour activates with pay bonus', G.rush.active && rushStateAt(G.playClock).jobPay === 1.3, 'clock ' + G.playClock);
+    G.playClock = 30;
+    updateRush(0.1);
+    check('rush hour ends', !G.rush.active && rushStateAt(G.playClock).jobPay === 1, '');
+    const stationBefore = save.settings.radio;
+    const stationNext = switchRadioStation();
+    check('radio station switches', save.settings.radio === stationNext.id && save.settings.radio !== stationBefore, stationNext.name);
+    save.respect = 300;
+    const cashBeforePrestige = save.cash;
+    const tierBeforePrestige = save.prestige.tier;
+    showPrestige();
+    check('prestige screen explains reset and keep', root.innerHTML.includes('RESETS') && root.innerHTML.includes('KEEPS') && root.innerHTML.includes('CONFIRM PRESTIGE'), '');
+    $('pr-cancel').click();
+    check('prestige cancel keeps everything', save.cash === cashBeforePrestige && save.prestige.tier === tierBeforePrestige && G.screen === 'playing', 'cash ' + save.cash);
+    const r4migrated = validateSave(JSON.parse('{"version":1,"cash":7777,"ownedCars":["buggy","gt"],"currentCar":"gt","stats":{"jobsDone":44},"story":{"completed":["ch12"],"badge":true}}'));
+    check('round 3 save migrates to round 4', r4migrated.cash === 7777 && r4migrated.coral.visited === false && r4migrated.phantom.claimed === false &&
+      r4migrated.prestige.tier === 0 && r4migrated.settings.radio === 'chill' && r4migrated.districtRespect.coral === 0, '');
     persist();
     check('save persisted', !!localStorage.getItem(SAVE_KEY), '');
     const corrupted = validateSave(JSON.parse('{"version":1,"cash":"oops","ownedCars":["nope"]}'));
@@ -4551,7 +5371,7 @@ if (new URLSearchParams(location.search).get('autotest') === '1') {
   setTimeout(runAutotest, 350);
 }
 const demoParam = new URLSearchParams(location.search).get('demo');
-if (['garage', 'offers', 'stats', 'challenges', 'crew', 'rain', 'bridge', 'photo', 'story', 'business', 'legends', 'races', 'boss'].includes(demoParam)) {
+if (['garage', 'offers', 'stats', 'challenges', 'crew', 'rain', 'bridge', 'photo', 'story', 'business', 'legends', 'races', 'boss', 'coral', 'prestige'].includes(demoParam)) {
   setTimeout(() => {
     if (demoParam === 'garage') showGarage('title');
     else if (demoParam === 'stats') showStats('title');
@@ -4565,6 +5385,8 @@ if (['garage', 'offers', 'stats', 'challenges', 'crew', 'rain', 'bridge', 'photo
     else if (demoParam === 'legends') showLegends('title');
     else if (demoParam === 'races') showRaces('title');
     else if (demoParam === 'boss') { hideScreen(); G.screen = 'playing'; showHud(true); G.player.x = 1050; G.player.y = 1500; G.player.angle = -Math.PI / 2; save.boss.cooldownUntil = 0; startBossPursuit(); G.keys = { w: true }; }
+    else if (demoParam === 'coral') { hideScreen(); G.screen = 'playing'; showHud(true); save.coral.visited = true; G.player.x = 3450; G.player.y = 1485; G.player.angle = -Math.PI / 2; G.cam.x = G.player.x; G.cam.y = G.player.y; spawnTraffic(); banner('CORAL CAY', 'Beach club, lighthouse, island jobs and five golden palms.'); }
+    else if (demoParam === 'prestige') { hideScreen(); G.screen = 'playing'; showHud(true); showPrestige(); }
     else { startPlaying(); showOffers(); }
   }, 300);
 }
