@@ -38,6 +38,14 @@
   #banner small { display: block; font-size: 13px; font-weight: 800; }
   #radio { position: absolute; left: 10px; top: 92px; max-width: min(320px,72vw); background: rgba(10,16,38,.88); border-left: 5px solid #4cc9f0; border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; line-height: 1.4; opacity: 0; transition: opacity .3s; pointer-events: none; }
   #radio small { display: block; color: #4cc9f0; letter-spacing: 2px; font-size: 10px; font-weight: 900; }
+  #weatherpill { position: absolute; left: 50%; bottom: max(64px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: rgba(18,42,72,.88); border: 2px solid #4cc9f0; border-radius: 999px; padding: 4px 14px; font-weight: 900; font-size: 13px; white-space: nowrap; }
+  #photoframe { position: fixed; inset: 0; z-index: 8; pointer-events: none; border: 14px solid rgba(255,255,255,.92); box-shadow: inset 0 0 0 3px #14213d; }
+  #photoframe .cap { position: absolute; left: 12%; right: 12%; bottom: 18px; background: rgba(255,255,255,.88); border-radius: 12px; padding: 6px 10px; text-align: center; color: #14213d; font-weight: 900; letter-spacing: 3px; font-size: clamp(15px,3vw,24px); text-shadow: 0 1px 0 #fff; }
+  #photoframe .cap small { display: block; letter-spacing: 1px; font-size: 12px; color: #3d405b; }
+  #photoexit { position: fixed; top: 22px; right: 22px; z-index: 9; pointer-events: auto; padding: 10px 16px; border-radius: 12px; background: rgba(16,24,48,.9); color: #fff; border: 2px solid #ffd166; font-weight: 900; }
+  .chalgrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 12px; margin: 14px 0; text-align: left; }
+  .crewgrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 12px; margin: 14px 0; text-align: left; }
+  .plateinput { width: min(280px,80vw); padding: 12px; border-radius: 12px; border: 3px solid #ffd166; background: #f4f1de; color: #14213d; font-weight: 900; font-size: 20px; letter-spacing: 3px; text-align: center; text-transform: uppercase; }
   #eventpill { position: absolute; left: 50%; bottom: max(34px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: rgba(16,24,48,.85); border: 2px solid #ffd166; border-radius: 999px; padding: 4px 14px; font-weight: 900; font-size: 13px; white-space: nowrap; }
   #rivalprompt { position: absolute; left: 50%; top: 34%; transform: translateX(-50%); background: rgba(29,20,64,.94); border: 3px solid #c77dff; border-radius: 18px; padding: 14px 20px; text-align: center; font-weight: 800; max-width: 92vw; pointer-events: auto; box-shadow: 0 14px 36px rgba(0,0,0,.5); }
   #rivalprompt .bigbtn { margin: 8px 4px 2px; padding: 10px 18px; font-size: 16px; display: inline-block; width: auto; }
@@ -115,8 +123,13 @@
     #nitrowrap { bottom: 158px; }
     .pill { font-size: 13px; padding: 5px 9px; }
     #stars { font-size: 17px; min-width: 118px; }
-    #combo { top: 170px; font-size: 16px; }
-    #radio { top: 76px; font-size: 12px; }
+    #combo { top: 322px; font-size: 16px; }
+    #radio { top: 198px; font-size: 12px; }
+    #topbar { flex-wrap: wrap; }
+    #stars { order: 3; margin: 2px auto 0; }
+    .iconbtn { width: 36px; height: 36px; font-size: 16px; }
+    #toast { top: 118px; font-size: 14px; }
+    #weatherpill { bottom: 198px; font-size: 12px; }
   }
   @media (max-height: 500px) {
     #t-left, #t-right, #t-gas, #t-brake { bottom: 18px; }
@@ -139,6 +152,7 @@
       <div id="hudbtns">
         <button class="iconbtn" id="btn-map" title="Map (G)">&#9783;</button>
         <button class="iconbtn" id="btn-mute" title="Sound on or off (M)">&#9835;</button>
+        <button class="iconbtn" id="btn-photo" title="Photo moment (F)">&#128247;</button>
         <button class="iconbtn" id="btn-pause" title="Pause (P)">&#10073;&#10073;</button>
       </div>
     </div>
@@ -148,6 +162,7 @@
   <div id="radio"><small>PALMPORT POLICE RADIO</small><span id="radiotext"></span></div>
   <div id="combo" class="hidden"><span id="combotext"></span><div id="combotrack"><div id="combobar"></div></div></div>
   <div id="eventpill" class="hidden"></div>
+  <div id="weatherpill" class="hidden"></div>
   <div id="rivalprompt" class="hidden"></div>
   <div id="bustwrap" class="hidden">BUSTED IN<div id="busttrack"><div id="bustbar"></div></div></div>
   <div class="pill" id="jobinfo"><small id="jobkind">FREE DRIVE</small><span id="jobtext">Pick a job or just cruise Palmport.</span></div>
@@ -166,6 +181,8 @@
   <button class="tbtn hidden" id="t-swap">SWAP CAR</button>
 </div>
 
+<div id="photoframe" class="hidden"><div class="cap">PALMPORT PURSUIT<small id="photocap"></small></div></div>
+<button id="photoexit" class="hidden">EXIT PHOTO</button>
 <div id="bigmap" class="hidden"><canvas id="bigmapcanvas" width="720" height="720"></canvas></div>
 <div id="screen-root"></div>
 <div id="autotest-results" class="hidden"></div>
@@ -292,7 +309,11 @@ const ACHIEVEMENTS = [
   { id: 'comboking', name: 'Combo King', desc: 'Reach a 10 chain stunt combo' },
   { id: 'goldenpalms', name: 'Golden Palms', desc: 'Find all 10 hidden golden palms' },
   { id: 'rivalrespect', name: 'Rival Respect', desc: 'Beat Vex Marlowe in a checkpoint race' },
-  { id: 'smoothvip', name: 'Smooth Operator', desc: 'Finish a VIP fare with no crashes' }
+  { id: 'smoothvip', name: 'Smooth Operator', desc: 'Finish a VIP fare with no crashes' },
+  { id: 'challengestar', name: 'Challenge Star', desc: 'Claim 3 board challenges' },
+  { id: 'raindancer', name: 'Rain Dancer', desc: 'Build a 5 chain combo in the rain' },
+  { id: 'crewboss', name: 'Crew Boss', desc: 'Hire all 3 crew members' },
+  { id: 'districthero', name: 'District Hero', desc: 'Reach respect level 3 in any district' }
 ];
 
 /* Pure logic, also exercised by the node tests. */
@@ -397,6 +418,160 @@ function specialJobBonus(type, total, crashes, hardHits) {
   }
   return 0;
 }
+
+/* Enhancement round 2 systems, exact numbers.
+   Challenge board: 6 active cards drawn from a pool of 9. Claiming a
+   finished card pays banked cash plus respect and the slot refills with
+   the next pool card not already on the board. */
+const CHALLENGES = [
+  { id: 'escape4', name: 'Four Star Ghost', desc: 'Escape the police at 4 stars or more', target: 1, cash: 800, respect: 15 },
+  { id: 'bank2000', name: 'Big Bank', desc: 'Bank $2,000 unbanked cash in one go', target: 2000, cash: 600, respect: 10 },
+  { id: 'nearmiss10', name: 'Thread The Needle', desc: '10 near misses in one run', target: 10, cash: 500, respect: 10 },
+  { id: 'rival3', name: 'Rival Tamer', desc: 'Win 3 races against Vex Marlowe', target: 3, cash: 900, respect: 20 },
+  { id: 'fragile5', name: 'Steady Hands', desc: 'Finish 5 Fragile jobs with no hard hits', target: 5, cash: 700, respect: 12 },
+  { id: 'palms5', name: 'Palm Hunter', desc: 'Find 5 hidden golden palms', target: 5, cash: 600, respect: 12 },
+  { id: 'hot3', name: 'Heat Merchant', desc: 'Finish 3 Hot Runs', target: 3, cash: 1000, respect: 18 },
+  { id: 'combo15', name: 'Combo Royalty', desc: 'Reach a 15 chain stunt combo', target: 15, cash: 650, respect: 14 },
+  { id: 'jobs12', name: 'City Runner', desc: 'Finish 12 jobs of any kind', target: 12, cash: 750, respect: 12 }
+];
+function challengeById(id) { return CHALLENGES.find(c => c.id === id) || null; }
+function defaultChallengeBoard() { return CHALLENGES.slice(0, 6).map(c => c.id); }
+function refillChallengeBoard(board, claimedId) {
+  const next = board.filter(id => id !== claimedId);
+  for (const c of CHALLENGES) {
+    if (next.length >= 6) break;
+    if (!board.includes(c.id) && !next.includes(c.id)) next.push(c.id);
+  }
+  for (const c of CHALLENGES) {
+    if (next.length >= 6) break;
+    if (!next.includes(c.id)) next.push(c.id);
+  }
+  return next.slice(0, 6);
+}
+/* Weather: a coastal rain shower lasts 60 to 90 s. First shower about
+   110 s into a session, then every 150 to 210 s. Rain makes roads
+   slippery (lateral grip keep exponent rises, so the car slides more),
+   combo cash pays 1.5 times, police top speed drops to 92 percent. */
+const WEATHER = { firstDelay: 110, minGap: 150, maxGap: 210, minDuration: 60, maxDuration: 90 };
+function rainDuration(rand01) { return Math.round(WEATHER.minDuration + (WEATHER.maxDuration - WEATHER.minDuration) * Math.min(1, Math.max(0, rand01))); }
+function weatherModifiers(raining) {
+  return raining
+    ? { gripKeepNormal: 0.012, gripKeepHand: 0.16, comboPay: 1.5, policeSpeed: 0.92 }
+    : { gripKeepNormal: 0.0015, gripKeepHand: 0.10, comboPay: 1, policeSpeed: 1 };
+}
+/* Harbour drawbridge on the y 1650 road, gap x 1600 to 1700. Cycle
+   40 s: closed 26 s, warning lights 4 s, open 10 s. Crossing the open
+   gap above 260 px/s pays a 200 stunt bonus through the combo chain.
+   Crossing slowly splashes and slows the car, cartoon safe. */
+const BRIDGE = { y: 1650, gapX0: 1600, gapX1: 1700, cycle: 40, closedFor: 26, warnFor: 4, openFor: 10, jumpSpeed: 260, bonus: 200 };
+function bridgeStateAt(t) {
+  const c = ((t % BRIDGE.cycle) + BRIDGE.cycle) % BRIDGE.cycle;
+  if (c < BRIDGE.closedFor) return { phase: 'closed', open: 0, tInPhase: c };
+  if (c < BRIDGE.closedFor + BRIDGE.warnFor) return { phase: 'warning', open: (c - BRIDGE.closedFor) / BRIDGE.warnFor * 0.35, tInPhase: c - BRIDGE.closedFor };
+  return { phase: 'open', open: 0.35 + 0.65 * Math.min(1, (c - BRIDGE.closedFor - BRIDGE.warnFor) / 2), tInPhase: c - BRIDGE.closedFor - BRIDGE.warnFor };
+}
+/* Dock freight train crosses the x 1950 road at y 1200. Cycle 55 s:
+   warning bells 4 s, train passing 8 s. Waiting near the crossing
+   while it passes pays 100 once. Crossing the rails at speed within
+   2 s before or after the train pays a 150 timing bonus. Hitting the
+   train is a cartoon bounce that slows the car, no damage. */
+const TRAIN = { x: 1950, y: 1200, cycle: 55, warnFor: 4, passFor: 8, waitBonus: 100, timingBonus: 150 };
+function trainStateAt(t) {
+  const c = ((t % TRAIN.cycle) + TRAIN.cycle) % TRAIN.cycle;
+  const passStart = TRAIN.cycle - TRAIN.warnFor - TRAIN.passFor;
+  if (c < passStart) return { phase: 'clear', progress: 0, tToPass: passStart - c };
+  if (c < passStart + TRAIN.warnFor) return { phase: 'warning', progress: 0, tToPass: passStart + TRAIN.warnFor - c };
+  return { phase: 'passing', progress: (c - passStart - TRAIN.warnFor) / TRAIN.passFor, tToPass: 0 };
+}
+/* Crew: hire up to 3, bonuses stack. Lookout heat gains x0.8, Mechanic
+   one free respray per calendar day, Fixer job pay x1.12. */
+const CREW = [
+  { id: 'lookout', name: 'Mira Solace', role: 'Lookout', price: 1500, desc: 'Radios police moves. Heat gains drop 20 percent.' },
+  { id: 'mechanic', name: 'Bruno Kett', role: 'Mechanic', price: 2000, desc: 'One free respray every day.' },
+  { id: 'fixer', name: 'Sable Quinn', role: 'Fixer', price: 2500, desc: 'Better clients. Job pay up 12 percent.' }
+];
+function crewBonuses(hired) {
+  const h = Array.isArray(hired) ? hired : [];
+  return {
+    heatGainMult: h.includes('lookout') ? 0.8 : 1,
+    jobPayMult: h.includes('fixer') ? 1.12 : 1,
+    freeRespray: h.includes('mechanic')
+  };
+}
+/* District respect: jobs finished in a district earn 10 respect there.
+   Levels at 30, 80 and 150 points. Perks switch on at level 1. */
+const DISTRICTS = [
+  { id: 'beach', name: 'Sunshore Beach', perk: 'Heat cools 30 percent faster on the beach roads' },
+  { id: 'market', name: 'Old Market', perk: 'Market alley shortcut is highlighted on the map' },
+  { id: 'docks', name: 'Bluewater Docks', perk: 'Delivery and Fragile pay 15 percent more at the docks' },
+  { id: 'hill', name: 'Hill Suburb', perk: 'Nitro refills 50 percent faster in the hills' },
+  { id: 'avenues', name: 'Palm Avenues', perk: 'Fare and VIP pay 10 percent more on the avenues' }
+];
+const DISTRICT_LEVELS = [30, 80, 150];
+function districtAt(x, y) {
+  if (x < 450) return 'beach';
+  if (x >= 900 && x <= 1500 && y >= 900 && y <= 1500) return 'market';
+  if (x >= 1650 && y >= 1650) return 'docks';
+  if (x >= 1650 && y < 900) return 'hill';
+  return 'avenues';
+}
+function districtLevel(points) {
+  let lvl = 0;
+  for (const t of DISTRICT_LEVELS) if ((points || 0) >= t) lvl++;
+  return lvl;
+}
+function districtPayMultiplier(districtId, jobType, level) {
+  if (level < 1) return 1;
+  if (districtId === 'docks' && (jobType === 'delivery' || jobType === 'fragile')) return 1.15;
+  if (districtId === 'avenues' && (jobType === 'fare' || jobType === 'vip')) return 1.1;
+  return 1;
+}
+function districtHeatDecayMultiplier(districtId, level) {
+  return districtId === 'beach' && level >= 1 ? 1.3 : 1;
+}
+/* Ghost best Hot Run: samples every 0.15 s, capped at 400 points. A
+   new run replaces the ghost only when it is faster. */
+const GHOST = { sampleEvery: 0.15, maxPoints: 400 };
+function isBetterGhost(newSeconds, oldSeconds) {
+  return newSeconds > 0 && (!oldSeconds || newSeconds < oldSeconds);
+}
+/* Car customisation: underglow colours and horn sounds are cosmetic.
+   Plate text is up to 8 characters, letters numbers and spaces, with
+   a small safe word filter. Changing the plate costs 100. */
+const UNDERGLOWS = [
+  { id: 'none', name: 'No glow', color: null, price: 0 },
+  { id: 'cyan', name: 'Lagoon Cyan', color: '#4cc9f0', price: 200 },
+  { id: 'pink', name: 'Sunset Pink', color: '#ef476f', price: 200 },
+  { id: 'gold', name: 'Golden Hour', color: '#ffd166', price: 250 },
+  { id: 'mint', name: 'Palm Mint', color: '#06d6a0', price: 200 },
+  { id: 'violet', name: 'Dusk Violet', color: '#9b5de5', price: 250 }
+];
+const HORNS = [
+  { id: 'classic', name: 'Classic Beep', price: 0 },
+  { id: 'melody', name: 'Coastal Melody', price: 150 },
+  { id: 'deep', name: 'Harbour Deep', price: 150 },
+  { id: 'chirp', name: 'Palm Chirp', price: 150 }
+];
+const PLATE_PRICE = 100;
+const PLATE_BLOCKED = ['BADWORD', 'HATE', 'KILL', 'SEX', 'DRUG', 'SCAM', 'ADMIN', 'POLICE'];
+function cleanPlate(text) {
+  const plate = String(text || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8);
+  if (!plate) return { ok: false, plate: '', reason: 'Plate needs at least one letter or number.' };
+  const squashed = plate.replace(/ /g, '');
+  if (PLATE_BLOCKED.some(w => squashed.includes(w))) return { ok: false, plate: '', reason: 'That plate is not allowed in Palmport.' };
+  return { ok: true, plate, reason: '' };
+}
+/* Police variety: from 3 stars the last unit is an unmarked
+   interceptor, 6 percent faster, plain dark car with lights only.
+   From 4 stars spike strips appear ahead, clearly marked. Hitting one
+   caps top speed at 35 percent for 2.5 s. Cartoon safe, avoidable. */
+const SPIKES = { slowSeconds: 2.5, slowFactor: 0.35, spawnEvery: 16, maxActive: 2 };
+function spikeSpeedCap(topSpeed, spikeSlowTimer) {
+  return spikeSlowTimer > 0 ? topSpeed * SPIKES.slowFactor : topSpeed;
+}
+function unmarkedSpeedFactor(stars, isUnmarked) {
+  return isUnmarked && stars >= 3 ? 1.06 : 1;
+}
 /* Time of day: 360 s cycle, 0 is golden hour, 1 is full dusk at 180 s,
    back to golden hour at 360 s. Purely visual. */
 function duskFactor(seconds) { return 0.5 - 0.5 * Math.cos((seconds % 360) / 360 * Math.PI * 2); }
@@ -406,9 +581,14 @@ function defaultSave() {
     upgrades: {}, paints: {}, ownedPaints: {},
     stats: { jobsDone: 0, faresDone: 0, nearMisses: 0, totalBanked: 0, busts: 0, escapes: 0, bestCombo: 0, longestEscapeSec: 0, rivalWins: 0, rivalLosses: 0 },
     collectibles: [], respect: 0,
+    challenges: { board: defaultChallengeBoard(), progress: {}, completed: 0 },
+    crew: [], crewFreeResprayDate: null,
+    districtRespect: { beach: 0, market: 0, docks: 0, hill: 0, avenues: 0 },
+    ghost: null,
+    custom: { underglow: 'none', ownedUnderglow: ['none'], horn: 'classic', ownedHorns: ['classic'], plate: 'PALM 1' },
     achievements: [],
     daily: { streak: 0, lastClaimed: null, loginClaimed: null },
-    settings: { music: 0.6, sfx: 0.8, reducedMotion: false, steeringAssist: true, touchScheme: 'buttons', pointerSteer: false },
+    settings: { music: 0.6, sfx: 0.8, reducedMotion: false, steeringAssist: true, touchScheme: 'buttons', pointerSteer: false, ghost: true },
     tutorialSeen: false
   };
 }
@@ -460,12 +640,54 @@ function validateSave(raw) {
     d.settings.steeringAssist = s.steeringAssist !== false;
     d.settings.touchScheme = s.touchScheme === 'drag' ? 'drag' : 'buttons';
     d.settings.pointerSteer = !!s.pointerSteer;
+    d.settings.ghost = s.ghost !== false;
+  }
+  if (raw.challenges && typeof raw.challenges === 'object') {
+    const ch = raw.challenges;
+    if (Array.isArray(ch.board)) {
+      const okBoard = Array.from(new Set(ch.board.filter(id => challengeById(id))));
+      for (const c of CHALLENGES) { if (okBoard.length >= 6) break; if (!okBoard.includes(c.id)) okBoard.push(c.id); }
+      if (okBoard.length) d.challenges.board = okBoard.slice(0, 6);
+    }
+    if (ch.progress && typeof ch.progress === 'object') {
+      for (const c of CHALLENGES) {
+        const v = num(ch.progress[c.id], 0);
+        if (v > 0) d.challenges.progress[c.id] = Math.min(c.target, v);
+      }
+    }
+    d.challenges.completed = Math.floor(num(ch.completed, 0));
+  }
+  if (Array.isArray(raw.crew)) d.crew = Array.from(new Set(raw.crew.filter(id => CREW.some(c => c.id === id))));
+  d.crewFreeResprayDate = typeof raw.crewFreeResprayDate === 'string' ? raw.crewFreeResprayDate : null;
+  if (raw.districtRespect && typeof raw.districtRespect === 'object') {
+    for (const dist of DISTRICTS) d.districtRespect[dist.id] = Math.floor(num(raw.districtRespect[dist.id], 0));
+  }
+  if (raw.ghost && typeof raw.ghost === 'object' && Array.isArray(raw.ghost.points)) {
+    const pts = raw.ghost.points.filter(pt => Array.isArray(pt) && pt.length >= 3 && pt.every(v => typeof v === 'number' && isFinite(v)))
+      .slice(0, GHOST.maxPoints).map(pt => [Math.round(pt[0]), Math.round(pt[1]), Math.round(pt[2] * 100) / 100]);
+    const secs = num(raw.ghost.seconds, 0);
+    if (pts.length >= 4 && secs > 0) d.ghost = { points: pts, seconds: Math.round(secs * 10) / 10 };
+  }
+  if (raw.custom && typeof raw.custom === 'object') {
+    const cu = raw.custom;
+    if (Array.isArray(cu.ownedUnderglow)) {
+      const ok = cu.ownedUnderglow.filter(id => UNDERGLOWS.some(u => u.id === id));
+      if (ok.length) d.custom.ownedUnderglow = Array.from(new Set(['none'].concat(ok)));
+    }
+    if (d.custom.ownedUnderglow.includes(cu.underglow)) d.custom.underglow = cu.underglow;
+    if (Array.isArray(cu.ownedHorns)) {
+      const ok = cu.ownedHorns.filter(id => HORNS.some(h => h.id === id));
+      if (ok.length) d.custom.ownedHorns = Array.from(new Set(['classic'].concat(ok)));
+    }
+    if (d.custom.ownedHorns.includes(cu.horn)) d.custom.horn = cu.horn;
+    const plateCheck = cleanPlate(cu.plate);
+    if (plateCheck.ok) d.custom.plate = plateCheck.plate;
   }
   d.tutorialSeen = !!raw.tutorialSeen;
   return d;
 }
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { CONFIG, CARS, UPGRADES, PAINTS, JOB_TYPES, ACHIEVEMENTS, COMBO, RAMPS, EVENTS, EVENT_FIRST_DELAY, EVENT_GAP, RIVAL, COLLECTIBLES, COLLECTIBLE_CASH, COLLECTIBLE_COMPLETION, RADIO_LINES, starsForHeat, upgradeCost, carStats, jobTimer, jobReward, resprayCost, bustFine, dailyReward, loginCash, dateKey, dayDiff, nextStreak, dailyRoute, comboMultiplier, comboCash, airCash, comboMilestone, eventPayMultiplier, eventHeatDecayMultiplier, rivalTopSpeed, rivalReward, rivalRespect, collectibleReward, chainMultiplier, chainMilestoneBonus, specialJobBonus, duskFactor, defaultSave, validateSave };
+  module.exports = { CONFIG, CARS, UPGRADES, PAINTS, JOB_TYPES, ACHIEVEMENTS, COMBO, RAMPS, EVENTS, EVENT_FIRST_DELAY, EVENT_GAP, RIVAL, COLLECTIBLES, COLLECTIBLE_CASH, COLLECTIBLE_COMPLETION, RADIO_LINES, starsForHeat, upgradeCost, carStats, jobTimer, jobReward, resprayCost, bustFine, dailyReward, loginCash, dateKey, dayDiff, nextStreak, dailyRoute, comboMultiplier, comboCash, airCash, comboMilestone, eventPayMultiplier, eventHeatDecayMultiplier, rivalTopSpeed, rivalReward, rivalRespect, collectibleReward, chainMultiplier, chainMilestoneBonus, specialJobBonus, duskFactor, CHALLENGES, challengeById, defaultChallengeBoard, refillChallengeBoard, WEATHER, rainDuration, weatherModifiers, BRIDGE, bridgeStateAt, TRAIN, trainStateAt, CREW, crewBonuses, DISTRICTS, DISTRICT_LEVELS, districtAt, districtLevel, districtPayMultiplier, districtHeatDecayMultiplier, GHOST, isBetterGhost, UNDERGLOWS, HORNS, PLATE_PRICE, cleanPlate, SPIKES, spikeSpeedCap, unmarkedSpeedFactor, defaultSave, validateSave };
 }
 </script>
 <script>
@@ -628,6 +850,32 @@ const AudioSys = {
   starUp() { this.tone(392, 0.16, 'square', 0.1); setTimeout(() => this.tone(392, 0.16, 'square', 0.1), 150); },
   bust() { [330, 262, 196].forEach((f, i) => setTimeout(() => this.tone(f, 0.3, 'sawtooth', 0.14), i * 170)); },
   click() { this.tone(660, 0.06, 'sine', 0.1); },
+  horn(kind) {
+    if (!this.ctx) return;
+    if (kind === 'melody') { [523, 659, 784].forEach((f, i) => setTimeout(() => this.tone(f, 0.18, 'triangle', 0.2), i * 110)); }
+    else if (kind === 'deep') { this.tone(164, 0.55, 'sawtooth', 0.22); this.tone(110, 0.55, 'triangle', 0.18); }
+    else if (kind === 'chirp') { this.tone(1180, 0.1, 'sine', 0.18, 1560); setTimeout(() => this.tone(1180, 0.1, 'sine', 0.18, 1560), 130); }
+    else { this.tone(392, 0.32, 'square', 0.14); this.tone(494, 0.32, 'square', 0.1); }
+  },
+  rainNode: null,
+  setRain(on) {
+    if (!this.ctx) return;
+    if (on && !this.rainNode) {
+      const len = this.ctx.sampleRate * 2;
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) { const white = Math.random() * 2 - 1; last = (last + 0.04 * white) / 1.04; data[i] = last * 3.2; }
+      const src = this.ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1400;
+      const g = this.ctx.createGain(); g.gain.value = 0.10;
+      src.connect(f); f.connect(g); g.connect(this.sfxGain); src.start();
+      this.rainNode = { src, g };
+    } else if (!on && this.rainNode) {
+      try { this.rainNode.src.stop(); } catch (e) {}
+      this.rainNode = null;
+    }
+  },
   nearMiss() { this.noise(0.22, 0.12, 2400); },
   startMusic() {
     const chords = [[261.6, 329.6, 392.0], [220.0, 261.6, 329.6], [174.6, 220.0, 261.6], [196.0, 246.9, 293.7]];
@@ -690,11 +938,22 @@ const G = {
   air: { z: 0, vz: 0, time: 0, rampCd: 0 },
   showcase: { angle: -0.5, flip: 1 },
   keys: {}, touch: { left: false, right: false, gas: false, brake: false, hand: false, nitro: false },
-  dragSteer: 0, pointer: { down: false, x: 0, y: 0 }
+  dragSteer: 0, pointer: { down: false, x: 0, y: 0 },
+  playClock: 0, nearMissRun: 0,
+  weather: { raining: false, timer: WEATHER.firstDelay, duration: 0 },
+  bridge: { bonusCd: 0, splashCd: 0 },
+  train: { waitPaidCycle: -1, timingCd: 0, hitCd: 0 },
+  ghostRecord: null, ghostPlay: null, ghostElapsed: 0,
+  spikes: [], spikeTimer: 8, spikeSlow: 0
 };
 function currentStats() {
   if (G.swappedCar) return carStats('buggy', {});
   return carStats(save.currentCar, save.upgrades[save.currentCar] || {});
+}
+function currentUnderglow() {
+  if (G.swappedCar) return null;
+  const u = UNDERGLOWS.find(x => x.id === save.custom.underglow);
+  return u ? u.color : null;
 }
 function currentPaint() {
   if (G.swappedCar) return G.swappedCar.color;
@@ -742,6 +1001,14 @@ function resetRun() {
   G.policeSearch = { searching: false, lastSeen: null };
   G.air = { z: 0, vz: 0, time: 0, rampCd: 0 };
   G.radioStarShown = 0; G.lostRadioShown = false;
+  G.playClock = 0; G.nearMissRun = 0;
+  G.weather = { raining: false, timer: WEATHER.firstDelay, duration: 0 };
+  AudioSys.setRain(false);
+  $('weatherpill').classList.add('hidden');
+  G.bridge = { bonusCd: 0, splashCd: 0 };
+  G.train = { waitPaidCycle: -1, timingCd: 0, hitCd: 0 };
+  G.ghostRecord = null; G.ghostPlay = null; G.ghostElapsed = 0;
+  G.spikes = []; G.spikeTimer = 8; G.spikeSlow = 0;
   G.cam.x = G.player.x; G.cam.y = G.player.y;
   spawnTraffic(); spawnParked();
   makeOffers();
@@ -775,6 +1042,8 @@ function startJob(offer, isDaily) {
     isDaily: !!isDaily, crashes: 0, hardHits: 0
   };
   G.dailyActive = !!isDaily;
+  G.ghostElapsed = 0;
+  G.ghostRecord = offer.type === 'hot' && !isDaily ? { points: [], timer: 0 } : null;
   if (offer.type === 'hot') addHeat(CONFIG.heatGains.hotRun, true);
   hideScreen();
   G.screen = 'playing';
@@ -806,7 +1075,10 @@ function completeJob() {
     G.chainCount++;
     const chainMult = chainMultiplier(G.chainCount);
     const chainBonus = chainMilestoneBonus(G.chainCount);
-    const pay = Math.round((eventTotal + special) * chainMult) + chainBonus;
+    const dropDistrict = districtAt(j.drop.x, j.drop.y);
+    const districtMult = districtPayMultiplier(dropDistrict, j.type, districtLevel(save.districtRespect[dropDistrict] || 0));
+    const fixerMult = crewBonuses(save.crew).jobPayMult;
+    const pay = Math.round((eventTotal + special) * districtMult * fixerMult * chainMult) + chainBonus;
     G.unbanked += pay;
     save.stats.jobsDone++;
     if (j.type === 'fare') { save.stats.faresDone++; unlock('firstfare'); }
@@ -818,9 +1090,25 @@ function completeJob() {
     if (j.type === 'vip' && (j.crashes || 0) > 0) note += ' VIP smooth bonus lost to a crash.';
     if (chainMult > 1) note += ' Chain x' + chainMult + ' (' + G.chainCount + ' jobs, no banking).';
     if (chainBonus > 0) note += ' Chain bonus ' + money(chainBonus) + '.';
+    if (districtMult > 1) note += ' District perk x' + districtMult + '.';
+    if (fixerMult > 1) note += ' Fixer Sable x' + fixerMult + '.';
     note += ' Bank it at the garage.';
     toast(note);
   }
+  gainDistrictRespect(j.drop.x, j.drop.y, 10);
+  addChallengeProgress('jobs12', 1);
+  if (j.type === 'fragile' && (j.hardHits || 0) === 0) addChallengeProgress('fragile5', 1);
+  if (j.type === 'hot' && !j.isDaily) {
+    addChallengeProgress('hot3', 1);
+    if (G.ghostRecord && G.ghostRecord.points.length >= 4) {
+      const secs = Math.round(G.ghostElapsed * 10) / 10;
+      if (isBetterGhost(secs, save.ghost ? save.ghost.seconds : 0)) {
+        save.ghost = { points: G.ghostRecord.points.slice(0, GHOST.maxPoints), seconds: secs };
+        toast('New ghost best Hot Run saved: ' + secs + ' seconds. Race it next Hot Run.');
+      }
+    }
+  }
+  G.ghostRecord = null; G.ghostPlay = null;
   if (save.stats.jobsDone >= 10) unlock('tenjobs');
   AudioSys.jobDone();
   burst(G.player.x, G.player.y, '#8be9c9', 22);
@@ -838,7 +1126,7 @@ function unlock(id) {
   persist();
 }
 function addHeat(points, flat) {
-  const factor = flat ? 1 : currentStats().heat;
+  const factor = (flat ? 1 : currentStats().heat) * (flat ? 1 : crewBonuses(save.crew).heatGainMult);
   G.heat = clamp(G.heat + points * factor, 0, CONFIG.heatMax);
 }
 function toast(msg) {
@@ -871,7 +1159,10 @@ function radio(lines) {
 function addCombo(kind, baseCash) {
   G.combo.chain++;
   G.combo.timer = COMBO.window;
-  const cash = comboCash(baseCash, G.combo.chain);
+  const cash = Math.round(comboCash(baseCash, G.combo.chain) * weatherModifiers(G.weather.raining).comboPay);
+  if (G.weather.raining && G.combo.chain >= 5) unlock('raindancer');
+  addChallengeProgress('combo15', 0);
+  if (G.combo.chain > (save.challenges.progress.combo15 || 0)) save.challenges.progress.combo15 = Math.min(15, G.combo.chain);
   G.unbanked += cash;
   if (G.combo.chain > (save.stats.bestCombo || 0)) { save.stats.bestCombo = G.combo.chain; persist(); }
   if (G.combo.chain >= 10) unlock('comboking');
@@ -986,6 +1277,7 @@ function finishRivalRace(playerWon) {
     const pay = rivalReward(winsBefore, G.rival.distance);
     G.unbanked += pay;
     save.stats.rivalWins = winsBefore + 1;
+    addChallengeProgress('rival3', 1);
     unlock('rivalrespect');
     banner('YOU BEAT ' + RIVAL.name.toUpperCase(), '+' + money(pay) + ' unbanked, +' + respectGain + ' respect. She will be faster next time.');
     AudioSys.jobDone();
@@ -1050,6 +1342,7 @@ function updateCollectibles() {
       AudioSys.cash();
       if (save.collectibles.length >= COLLECTIBLES.length) {
         unlock('goldenpalms');
+      addChallengeProgress('palms5', 0);
         banner('ALL 10 GOLDEN PALMS FOUND', '+' + money(pay) + ' unbanked including the completion bonus');
       } else {
         banner('GOLDEN PALM ' + save.collectibles.length + ' OF 10', '+' + money(pay) + ' unbanked. ' + (10 - save.collectibles.length) + ' still hidden in Palmport.');
@@ -1105,6 +1398,195 @@ function updateRamps(dt) {
   void dt;
 }
 
+
+/* ---------- Enhancement round 2: challenges, weather, bridge, train, crew, districts, ghost, spikes ---------- */
+function challengeProgress(id) {
+  const c = challengeById(id);
+  if (!c) return 0;
+  if (id === 'palms5') return Math.min(c.target, save.collectibles.length);
+  if (id === 'nearmiss10') return Math.min(c.target, G.nearMissRun || 0);
+  if (id === 'bank2000') return Math.min(c.target, Math.max(save.challenges.progress.bank2000 || 0, Math.min(G.unbanked, c.target)));
+  if (id === 'combo15') return Math.min(c.target, Math.max(save.challenges.progress.combo15 || 0, G.combo.chain));
+  return Math.min(c.target, save.challenges.progress[id] || 0);
+}
+function addChallengeProgress(id, amount) {
+  const c = challengeById(id);
+  if (!c) return;
+  const before = challengeProgress(id);
+  save.challenges.progress[id] = Math.min(c.target, (save.challenges.progress[id] || 0) + amount);
+  const after = challengeProgress(id);
+  if (before < c.target && after >= c.target && save.challenges.board.includes(id)) {
+    banner('CHALLENGE COMPLETE', c.name + ': claim ' + money(c.cash) + ' and ' + c.respect + ' respect on the challenge board');
+    AudioSys.jobDone();
+  }
+  persist();
+}
+function claimChallenge(id) {
+  const c = challengeById(id);
+  if (!c || !save.challenges.board.includes(id)) return false;
+  if (challengeProgress(id) < c.target) return false;
+  save.cash += c.cash;
+  save.respect = (save.respect || 0) + c.respect;
+  save.challenges.completed = (save.challenges.completed || 0) + 1;
+  save.challenges.progress[id] = 0;
+  if (id === 'nearmiss10') G.nearMissRun = 0;
+  save.challenges.board = refillChallengeBoard(save.challenges.board, id);
+  if (save.challenges.completed >= 3) unlock('challengestar');
+  persist();
+  return true;
+}
+function startRain(duration) {
+  G.weather.raining = true;
+  G.weather.duration = duration || rainDuration(Math.random());
+  G.weather.timer = G.weather.duration;
+  banner('COASTAL RAIN SHOWER', 'Slippery roads, combo pays 1.5 times, police are slower');
+  AudioSys.setRain(true);
+  return G.weather.duration;
+}
+function endRain() {
+  G.weather.raining = false;
+  G.weather.timer = WEATHER.minGap + Math.random() * (WEATHER.maxGap - WEATHER.minGap);
+  $('weatherpill').classList.add('hidden');
+  AudioSys.setRain(false);
+  toast('Rain clearing over Palmport.');
+}
+function updateWeather(dt) {
+  G.weather.timer -= dt;
+  if (G.weather.raining) {
+    const pill = $('weatherpill');
+    pill.classList.remove('hidden');
+    pill.textContent = 'RAIN ' + Math.max(0, Math.ceil(G.weather.timer)) + 's - slippery, combo x1.5';
+    if (G.weather.timer <= 0) endRain();
+  } else if (G.weather.timer <= 0) {
+    startRain();
+  }
+}
+function updateBridgeTrain(dt) {
+  const p = G.player;
+  G.bridge.bonusCd -= dt; G.bridge.splashCd -= dt;
+  G.train.timingCd -= dt; G.train.hitCd -= dt;
+  const bs = bridgeStateAt(G.playClock);
+  const inGap = p.x > BRIDGE.gapX0 && p.x < BRIDGE.gapX1 && Math.abs(p.y - BRIDGE.y) < 58;
+  if (bs.phase === 'open' && inGap && G.air.z <= 0) {
+    if (speedOf(p) > BRIDGE.jumpSpeed && G.bridge.bonusCd <= 0) {
+      G.bridge.bonusCd = 12;
+      G.air.vz = 210; G.air.z = 1; G.air.time = 0;
+      addCombo('Drawbridge jump', BRIDGE.bonus);
+      toast('You jumped the open drawbridge.');
+      AudioSys.nearMiss();
+    } else if (speedOf(p) <= BRIDGE.jumpSpeed && G.bridge.splashCd <= 0) {
+      G.bridge.splashCd = 3;
+      p.vx *= 0.3; p.vy *= 0.3;
+      p.x = p.vx >= 0 || p.x > (BRIDGE.gapX0 + BRIDGE.gapX1) / 2 ? BRIDGE.gapX1 + 26 : BRIDGE.gapX0 - 26;
+      burst(p.x, p.y, '#4cc9f0', 18);
+      toast('Splash. The drawbridge is open, cross it fast or wait.');
+      AudioSys.crash(false);
+    }
+  }
+  const ts = trainStateAt(G.playClock);
+  const cycleNo = Math.floor(G.playClock / TRAIN.cycle);
+  const nearCrossing = Math.abs(p.x - TRAIN.x) < 150 && Math.abs(p.y - TRAIN.y) < 150;
+  const onRails = Math.abs(p.y - TRAIN.y) < 42 && p.x > 1600;
+  if (ts.phase === 'passing') {
+    const trainX = 1500 + ts.progress * 1100;
+    if (nearCrossing && speedOf(p) < 45 && !onRails && G.train.waitPaidCycle !== cycleNo) {
+      G.train.waitPaidCycle = cycleNo;
+      G.unbanked += TRAIN.waitBonus;
+      toast('Patient driver bonus +' + money(TRAIN.waitBonus) + ' unbanked.');
+      AudioSys.cash();
+    }
+    if (onRails && Math.abs(p.x - trainX) < 240 && G.train.hitCd <= 0) {
+      G.train.hitCd = 2.5;
+      p.vy += (p.y < TRAIN.y ? -1 : 1) * 240;
+      p.vx *= 0.35;
+      burst(p.x, p.y, '#ffd166', 14);
+      toast('Bumped clear by the freight train. Cartoon luck.');
+      AudioSys.crash(true); shake(7); registerCrash(false);
+    }
+  } else if (onRails && Math.abs(p.x - TRAIN.x) < 90 && speedOf(p) > 150 && G.train.timingCd <= 0 &&
+      (ts.tToPass < 2 || (ts.phase === 'clear' && (G.playClock % TRAIN.cycle) < 2))) {
+    G.train.timingCd = TRAIN.cycle;
+    G.unbanked += TRAIN.timingBonus;
+    toast('Perfect crossing timing +' + money(TRAIN.timingBonus) + ' unbanked.');
+    AudioSys.nearMiss();
+  }
+  void dt;
+}
+function gainDistrictRespect(x, y, points) {
+  const id = districtAt(x, y);
+  const before = districtLevel(save.districtRespect[id] || 0);
+  save.districtRespect[id] = (save.districtRespect[id] || 0) + points;
+  const after = districtLevel(save.districtRespect[id]);
+  const dist = DISTRICTS.find(d => d.id === id);
+  if (after > before) {
+    banner(dist.name.toUpperCase() + ' RESPECT LEVEL ' + after, dist.perk);
+    AudioSys.jobDone();
+    if (after >= 3) unlock('districthero');
+  }
+  persist();
+  return id;
+}
+function updateGhost(dt) {
+  if (G.job && G.job.type === 'hot' && !G.job.isDaily) {
+    G.ghostElapsed += dt;
+    if (G.ghostRecord) {
+      G.ghostRecord.timer -= dt;
+      if (G.ghostRecord.timer <= 0 && G.ghostRecord.points.length < GHOST.maxPoints) {
+        G.ghostRecord.timer = GHOST.sampleEvery;
+        G.ghostRecord.points.push([Math.round(G.player.x), Math.round(G.player.y), Math.round(G.player.angle * 100) / 100]);
+      }
+    }
+    if (save.settings.ghost && save.ghost && save.ghost.points.length) {
+      const idx = Math.min(save.ghost.points.length - 1, Math.floor(G.ghostElapsed / GHOST.sampleEvery));
+      const pt = save.ghost.points[idx];
+      G.ghostPlay = { x: pt[0], y: pt[1], angle: pt[2] };
+    } else G.ghostPlay = null;
+  } else {
+    G.ghostPlay = null;
+  }
+}
+function updateSpikes(dt) {
+  G.spikeSlow = Math.max(0, G.spikeSlow - dt);
+  if (G.stars < 4) { G.spikes = []; return; }
+  G.spikeTimer -= dt;
+  if (G.spikeTimer <= 0 && G.spikes.length < SPIKES.maxActive) {
+    G.spikeTimer = SPIKES.spawnEvery;
+    const ahead = { x: G.player.x + Math.cos(G.player.angle) * 560, y: G.player.y + Math.sin(G.player.angle) * 560 };
+    const rc = CONFIG.roadCenters;
+    const nearest = v => rc.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a, rc[0]);
+    const verticalRoad = Math.abs(Math.cos(G.player.angle)) < Math.abs(Math.sin(G.player.angle));
+    const bx = verticalRoad ? nearest(ahead.x) : clamp(ahead.x, 220, 2180);
+    const by = verticalRoad ? clamp(ahead.y, 220, 2180) : nearest(ahead.y);
+    if (dist({ x: bx, y: by }, G.player) > 380) {
+      G.spikes.push(verticalRoad
+        ? { x: bx - CONFIG.roadWidth / 2, y: by - 13, w: CONFIG.roadWidth, h: 26 }
+        : { x: bx - 13, y: by - CONFIG.roadWidth / 2, w: 26, h: CONFIG.roadWidth });
+      toast('Spike strip ahead. Steer around the orange cones.');
+      radio(['Dispatch, spike strip is down ahead of the suspect.']);
+    }
+  }
+  for (const sp of G.spikes) {
+    if (G.air.z <= 0 && circleRectHit(G.player.x, G.player.y, 20, sp)) {
+      sp.hit = true;
+      G.spikeSlow = SPIKES.slowSeconds;
+      G.player.vx *= 0.45; G.player.vy *= 0.45;
+      burst(G.player.x, G.player.y, '#ff7b54', 16);
+      toast('Spike strip. Tyres hissing, top speed capped for a moment.');
+      AudioSys.crash(false); shake(6);
+    }
+  }
+  G.spikes = G.spikes.filter(sp => !sp.hit && dist({ x: sp.x + sp.w / 2, y: sp.y + sp.h / 2 }, G.player) < 1150);
+}
+function hireCrew(id) {
+  const member = CREW.find(c => c.id === id);
+  if (!member || save.crew.includes(id) || save.cash < member.price) return false;
+  save.cash -= member.price;
+  save.crew.push(id);
+  if (save.crew.length >= 3) unlock('crewboss');
+  persist();
+  return true;
+}
+
 /* ---------- Police ---------- */
 function spawnPolice() {
   const want = CONFIG.policeCount[G.stars];
@@ -1116,12 +1598,13 @@ function spawnPolice() {
       if (d > 520 && d < 900) p = cand;
     }
     if (!p) p = { x: clamp(G.player.x + 650, 150, 2250), y: G.player.y };
-    G.police.push({ x: p.x, y: p.y, vx: 0, vy: 0, angle: Math.atan2(G.player.y - p.y, G.player.x - p.x), stuck: 0, idx: G.police.length });
+    G.police.push({ x: p.x, y: p.y, vx: 0, vy: 0, angle: Math.atan2(G.player.y - p.y, G.player.x - p.x), stuck: 0, idx: G.police.length, unmarked: false });
   }
   while (G.police.length > want) G.police.pop();
   if (G.stars >= 5 && !G.heli) G.heli = { x: G.player.x + 300, y: G.player.y - 300 };
   if (G.stars < 5) G.heli = null;
   if (G.stars < 3) G.roadblocks = [];
+  G.police.forEach((cop, i) => { cop.unmarked = G.stars >= 3 && i === G.police.length - 1; });
 }
 function policeTarget(cop, i) {
   const p = G.player;
@@ -1145,7 +1628,7 @@ function policeTarget(cop, i) {
 function updatePolice(dt) {
   spawnPolice();
   const stats = currentStats();
-  const topSpeed = Math.min(CONFIG.policeSpeedCap, (CARS.find(c => c.id === save.currentCar) || CARS[0]).top * CONFIG.policeSpeedFactor[G.stars]);
+  const topSpeed = Math.min(CONFIG.policeSpeedCap, (CARS.find(c => c.id === save.currentCar) || CARS[0]).top * CONFIG.policeSpeedFactor[G.stars]) * weatherModifiers(G.weather.raining).policeSpeed;
   G.police.forEach((cop, i) => {
     const target = policeTarget(cop, i);
     let desired = Math.atan2(target.y - cop.y, target.x - cop.x);
@@ -1160,11 +1643,11 @@ function updatePolice(dt) {
     const turn = clamp(angDiff(desired, cop.angle), -2.6 * dt, 2.6 * dt);
     cop.angle += turn;
     const d = dist(cop, G.player);
-    let targetSpeed = topSpeed;
+    let targetSpeed = topSpeed * unmarkedSpeedFactor(G.stars, cop.unmarked);
     if (d < 130 && G.stars < 3) targetSpeed = Math.min(topSpeed, speedOf(G.player) + 55);
     const cur = speedOf(cop);
     const accel = cur < targetSpeed ? 300 : -420;
-    const ns = clamp(cur + accel * dt, 0, topSpeed * 1.05);
+    const ns = clamp(cur + accel * dt, 0, topSpeed * unmarkedSpeedFactor(G.stars, cop.unmarked) * 1.05);
     cop.vx = Math.cos(cop.angle) * ns;
     cop.vy = Math.sin(cop.angle) * ns;
     cop.x += cop.vx * dt; cop.y += cop.vy * dt;
@@ -1235,14 +1718,15 @@ function updatePlayer(dt) {
   let fSpeed = p.vx * fx + p.vy * fy;
   let latX = p.vx - fx * fSpeed, latY = p.vy - fy * fSpeed;
   const usingNitro = inp.nitro && G.nitro > 1 && fSpeed > 30;
-  const top = stats.top * (usingNitro ? stats.nitroBoost : 1);
+  const top = spikeSpeedCap(stats.top * (usingNitro ? stats.nitroBoost : 1), G.spikeSlow);
   if (usingNitro) {
     G.nitro = Math.max(0, G.nitro - 34 * dt);
     if (!save.settings.reducedMotion && Math.random() < 0.7) {
       G.particles.push({ x: p.x - fx * 26, y: p.y - fy * 26, vx: -fx * 160, vy: -fy * 160, life: 0.32, color: '#4cc9f0', r: 5 });
     }
   } else {
-    G.nitro = Math.min(stats.nitroCapacity, G.nitro + 7 * dt);
+    const hillMult = districtAt(p.x, p.y) === 'hill' && districtLevel(save.districtRespect.hill || 0) >= 1 ? 1.5 : 1;
+    G.nitro = Math.min(stats.nitroCapacity, G.nitro + 7 * hillMult * dt);
   }
   if (inp.gas) fSpeed += stats.accel * dt * (fSpeed < 0 ? 2.2 : 1);
   else if (inp.brake) fSpeed -= (fSpeed > 12 ? 430 : 190) * dt;
@@ -1257,7 +1741,8 @@ function updatePlayer(dt) {
   if (inp.hand) turnRate *= 1.55;
   p.angle += inp.steer * turnRate * dt * (fSpeed < 0 ? -1 : 1);
   p.steerVis = inp.steer;
-  const gripKeep = inp.hand ? Math.pow(0.10, dt) : Math.pow(0.0015, dt);
+  const wm = weatherModifiers(G.weather.raining);
+  const gripKeep = inp.hand ? Math.pow(wm.gripKeepHand, dt) : Math.pow(wm.gripKeepNormal, dt);
   latX *= gripKeep; latY *= gripKeep;
   const nfx = Math.cos(p.angle), nfy = Math.sin(p.angle);
   p.vx = nfx * fSpeed + latX;
@@ -1355,6 +1840,8 @@ function updateTraffic(dt) {
       G.nearMissCd = 0.8;
       G.nitro = Math.min(currentStats().nitroCapacity, G.nitro + CONFIG.nearMissNitro);
       save.stats.nearMisses++;
+      G.nearMissRun = (G.nearMissRun || 0) + 1;
+      addChallengeProgress('nearmiss10', 0);
       if (save.stats.nearMisses >= 25) unlock('nearmiss');
       AudioSys.nearMiss();
       addCombo('Near miss', COMBO.nearMissBase);
@@ -1398,7 +1885,8 @@ function updateHeat(dt, drive) {
   if (G.stars > 0) G.chaseTimer += dt;
   if (G.heat > 0 && G.unseenTimer > CONFIG.heatDecayDelay && !inSpot) {
     const decayMult = eventHeatDecayMultiplier(G.event.current ? G.event.current.id : null);
-    G.heat = Math.max(0, G.heat - (CONFIG.heatDecayPerSec * decayMult / stats.heat) * dt);
+    const beachMult = districtHeatDecayMultiplier(districtAt(p.x, p.y), districtLevel(save.districtRespect.beach || 0));
+    G.heat = Math.max(0, G.heat - (CONFIG.heatDecayPerSec * decayMult * beachMult / stats.heat) * dt);
   }
   const newStars = starsForHeat(G.heat);
   if (newStars > G.stars) {
@@ -1413,6 +1901,7 @@ function updateHeat(dt, drive) {
     G.chaseTimer = 0;
     G.policeSearch.searching = false;
     if (G.maxStarsThisChase >= 5) unlock('fivestar');
+    if (G.maxStarsThisChase >= 4) addChallengeProgress('escape4', 1);
     G.maxStarsThisChase = 0;
     toast('You lost them. Heat cleared.');
     AudioSys.cash();
@@ -1438,6 +1927,7 @@ function doBust() {
   G.police = []; G.roadblocks = []; G.heli = null; G.job = null; G.dailyActive = false;
   G.swappedCar = null; G.chainCount = 0; G.chaseTimer = 0;
   G.combo.chain = 0; G.combo.timer = 0;
+  G.nearMissRun = 0; G.spikes = []; G.spikeSlow = 0; G.ghostRecord = null; G.ghostPlay = null;
   G.policeSearch.searching = false;
   G.player = newPlayer(CONFIG.garage.x, CONFIG.garage.y - 130, -Math.PI / 2);
   G.cam.x = G.player.x; G.cam.y = G.player.y;
@@ -1456,6 +1946,7 @@ function checkZones(dt) {
       save.stats.totalBanked += amt;
       G.unbanked = 0;
       if (save.stats.totalBanked >= 10000) unlock('cashbaron');
+      if (amt >= 2000) addChallengeProgress('bank2000', 2000);
       AudioSys.cash();
       burst(p.x, p.y, '#ffd166', 26);
       toast('Banked ' + money(amt) + '. Balance ' + money(save.cash) + '.' + (G.chainCount >= 2 ? ' Job chain reset.' : ''));
@@ -1466,7 +1957,8 @@ function checkZones(dt) {
     G.nearZone = 'garage';
   } else if (CONFIG.resprays.some(r => dist(p, r) < r.r) && sp < 60 && G.stars > 0) {
     const cost = resprayCost(G.stars);
-    showPrompt('Respray clears heat for ' + money(cost) + ': press E');
+    const freeToday = crewBonuses(save.crew).freeRespray && save.crewFreeResprayDate !== dateKey(new Date());
+    showPrompt(freeToday ? 'Respray clears heat free today (Bruno): press E' : 'Respray clears heat for ' + money(cost) + ': press E');
     G.nearZone = 'respray';
   } else {
     const parked = G.parked.find(c => !c.taken && dist(c, p) < 78);
@@ -1485,13 +1977,16 @@ function interact() {
   if (G.screen !== 'playing') return;
   if (G.nearZone === 'garage') { showGarage(); return; }
   if (G.nearZone === 'respray') {
-    const cost = resprayCost(G.stars);
+    const today = dateKey(new Date());
+    const freeRespray = crewBonuses(save.crew).freeRespray && save.crewFreeResprayDate !== today;
+    const cost = freeRespray ? 0 : resprayCost(G.stars);
     if (save.cash >= cost) {
       save.cash -= cost;
+      if (freeRespray) save.crewFreeResprayDate = today;
       if (G.chaseTimer > (save.stats.longestEscapeSec || 0)) save.stats.longestEscapeSec = Math.round(G.chaseTimer);
       G.chaseTimer = 0; G.policeSearch.searching = false;
       G.heat = 0; G.stars = 0; G.maxStarsThisChase = 0; G.police = []; G.roadblocks = []; G.heli = null; G.bustMeter = 0;
-      toast('Respray done. Heat cleared for ' + money(cost) + '.');
+      toast(cost === 0 ? 'Bruno covered this respray. Heat cleared free.' : 'Respray done. Heat cleared for ' + money(cost) + '.');
       AudioSys.cash(); persist();
     } else toast('Respray costs ' + money(cost) + '. Not enough banked cash.');
     return;
@@ -1563,6 +2058,12 @@ function drawCarShape(c, x, y, angle, color, opts) {
   c.save();
   c.translate(x, y);
   c.rotate(angle);
+  if (opts.underglow) {
+    const ug = c.createRadialGradient(0, 0, 4, 0, 0, 46);
+    ug.addColorStop(0, opts.underglow + 'cc'); ug.addColorStop(1, opts.underglow + '00');
+    c.fillStyle = ug;
+    c.beginPath(); c.ellipse(0, 0, 46, 30, 0, 0, Math.PI * 2); c.fill();
+  }
   c.fillStyle = 'rgba(0,0,0,0.28)';
   c.beginPath(); c.ellipse(3, 5, 27, 15, 0, 0, Math.PI * 2); c.fill();
   c.fillStyle = '#1c1c22';
@@ -1585,17 +2086,29 @@ function drawCarShape(c, x, y, angle, color, opts) {
   c.beginPath(); c.arc(25, -8, 3, 0, Math.PI * 2); c.arc(25, 8, 3, 0, Math.PI * 2); c.fill();
   c.fillStyle = '#ff5964';
   c.fillRect(-25, -9, 3, 5); c.fillRect(-25, 4, 3, 5);
-  if (opts.police) {
-    c.fillStyle = '#14213d';
-    c.fillRect(-14, -13, 30, 5); c.fillRect(-14, 8, 30, 5);
+  if (opts.police || opts.unmarked) {
     const phase = Math.floor(G.time * 7) % 2 === 0;
+    if (opts.police) {
+      c.fillStyle = '#14213d';
+      c.fillRect(-14, -13, 30, 5); c.fillRect(-14, 8, 30, 5);
+    }
     c.fillStyle = phase ? '#ff5964' : '#7a1622';
     c.beginPath(); c.arc(-2, -5, 5, 0, Math.PI * 2); c.fill();
     c.fillStyle = phase ? '#2743a6' : '#4cc9f0';
     c.beginPath(); c.arc(-2, 5, 5, 0, Math.PI * 2); c.fill();
-    c.fillStyle = 'rgba(255,255,255,0.9)';
-    c.font = 'bold 8px sans-serif'; c.textAlign = 'center';
-    c.fillText('POLICE', 0, 3);
+    if (opts.police) {
+      c.fillStyle = 'rgba(255,255,255,0.9)';
+      c.font = 'bold 8px sans-serif'; c.textAlign = 'center';
+      c.fillText('POLICE', 0, 3);
+    }
+  }
+  if (opts.plate) {
+    c.fillStyle = '#f4f1de'; c.fillRect(-27, -8, 9, 16);
+    c.strokeStyle = '#14213d'; c.lineWidth = 1; c.strokeRect(-27, -8, 9, 16);
+    c.save(); c.translate(-22.5, 0); c.rotate(-Math.PI / 2);
+    c.fillStyle = '#14213d'; c.font = '900 6px sans-serif'; c.textAlign = 'center';
+    c.fillText(opts.plate, 0, 2);
+    c.restore();
   }
   if (opts.taxi) {
     c.fillStyle = '#14213d'; c.fillRect(-6, -5, 12, 10);
@@ -1671,6 +2184,12 @@ function drawWorld() {
   ctx.setLineDash([]);
   ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('ALLEY', 1200, 1140);
+  if (districtLevel(save.districtRespect.market || 0) >= 1) {
+    ctx.strokeStyle = 'rgba(255,209,102,' + (save.settings.reducedMotion ? 0.8 : 0.55 + Math.sin(G.time * 4) * 0.3) + ')';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(1168, 1108, 64, 184);
+    ctx.strokeRect(1108, 1168, 184, 64);
+  }
   ctx.fillText('DOCK LANE', 2055, 2014);
   ctx.restore();
   /* stunt ramps */
@@ -1711,6 +2230,105 @@ function drawWorld() {
       ctx.quadraticCurveTo(8 + Math.cos(a) * 18, -10 + Math.sin(a) * 11 - 5, 8 + Math.cos(a) * 30, -10 + Math.sin(a) * 18 + 6);
       ctx.stroke();
     }
+    ctx.restore();
+  }
+  /* harbour drawbridge: channel, deck leaves, warning lights */
+  if (inView(1650, BRIDGE.y, 420)) {
+    const bs = bridgeStateAt(G.playClock);
+    ctx.save();
+    ctx.fillStyle = '#247f91';
+    ctx.fillRect(BRIDGE.gapX0, BRIDGE.y - 190, BRIDGE.gapX1 - BRIDGE.gapX0, 380);
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    for (let wy = BRIDGE.y - 170; wy < BRIDGE.y + 180; wy += 46) {
+      ctx.fillRect(BRIDGE.gapX0 + 14 + Math.sin(G.time * 2 + wy) * 5, wy, 30, 4);
+    }
+    const leaf = (BRIDGE.gapX1 - BRIDGE.gapX0) / 2;
+    ctx.fillStyle = '#5d6d7e';
+    ctx.fillRect(BRIDGE.gapX0 - 130, BRIDGE.y - 58, 130, 116);
+    ctx.fillRect(BRIDGE.gapX1, BRIDGE.y - 58, 130, 116);
+    const leafW = Math.max(10, leaf * (1 - bs.open * 0.82));
+    ctx.fillStyle = '#7f8c9b';
+    ctx.fillRect(BRIDGE.gapX0, BRIDGE.y - 52 - bs.open * 16, leafW, 104);
+    ctx.fillRect(BRIDGE.gapX1 - leafW, BRIDGE.y - 52 - bs.open * 16, leafW, 104);
+    ctx.fillStyle = '#ffd166';
+    ctx.fillRect(BRIDGE.gapX0 + leafW - 10, BRIDGE.y - 52 - bs.open * 16, 10, 104);
+    ctx.fillRect(BRIDGE.gapX1 - leafW, BRIDGE.y - 52 - bs.open * 16, 10, 104);
+    if (bs.open > 0.4) {
+      ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('GAP', 1650, BRIDGE.y + 5);
+    }
+    const warnOn = bs.phase !== 'closed' && Math.floor(G.time * 4) % 2 === 0;
+    for (const lx of [BRIDGE.gapX0 - 70, BRIDGE.gapX1 + 70]) {
+      ctx.fillStyle = '#14213d'; ctx.fillRect(lx - 5, BRIDGE.y - 92, 10, 34);
+      ctx.fillStyle = warnOn ? '#ff5964' : '#7a1622';
+      ctx.beginPath(); ctx.arc(lx, BRIDGE.y - 98, 9, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#fff'; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 5;
+    ctx.fillText(bs.phase === 'open' ? 'DRAWBRIDGE OPEN - JUMP IT FAST' : bs.phase === 'warning' ? 'DRAWBRIDGE OPENING' : 'HARBOUR DRAWBRIDGE', 1650, BRIDGE.y - 128);
+    ctx.shadowBlur = 0;
+    ctx.restore();
+  }
+  /* dock freight train crossing */
+  if (inView(TRAIN.x, TRAIN.y, 620)) {
+    const ts = trainStateAt(G.playClock);
+    ctx.save();
+    ctx.fillStyle = '#8d6e63'; ctx.fillRect(1580, TRAIN.y - 26, 820, 52);
+    ctx.strokeStyle = '#d5d8dc'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(1580, TRAIN.y - 14); ctx.lineTo(2400, TRAIN.y - 14); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(1580, TRAIN.y + 14); ctx.lineTo(2400, TRAIN.y + 14); ctx.stroke();
+    ctx.fillStyle = '#5d4037';
+    for (let tx = 1596; tx < 2400; tx += 34) ctx.fillRect(tx, TRAIN.y - 22, 10, 44);
+    const bellOn = ts.phase !== 'clear' && Math.floor(G.time * 5) % 2 === 0;
+    for (const sy of [TRAIN.y - 96, TRAIN.y + 96]) {
+      ctx.fillStyle = '#14213d'; ctx.fillRect(TRAIN.x - 76, sy - 4, 8, 40);
+      ctx.fillStyle = bellOn ? '#ff5964' : '#7a1622';
+      ctx.beginPath(); ctx.arc(TRAIN.x - 84, sy - 12, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = bellOn ? '#7a1622' : '#ff5964';
+      ctx.beginPath(); ctx.arc(TRAIN.x - 56, sy - 12, 8, 0, Math.PI * 2); ctx.fill();
+    }
+    if (ts.phase === 'passing') {
+      const headX = 1500 + ts.progress * 1100;
+      const carCols = ['#264653', '#e76f51', '#2a9d8f', '#457b9d', '#e9c46a', '#9b5de5'];
+      for (let i = 0; i < 6; i++) {
+        const cx = headX - i * 128;
+        ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(cx - 58, TRAIN.y - 22, 120, 52);
+        ctx.fillStyle = carCols[i]; ctx.fillRect(cx - 62, TRAIN.y - 27, 120, 54);
+        ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(cx - 62, TRAIN.y - 27, 120, 12);
+        ctx.fillStyle = '#14213d';
+        ctx.beginPath(); ctx.arc(cx - 38, TRAIN.y + 30, 9, 0, Math.PI * 2); ctx.arc(cx + 38, TRAIN.y + 30, 9, 0, Math.PI * 2); ctx.fill();
+        if (i === 0) {
+          ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(cx + 62, TRAIN.y, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = '900 14px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('PALMPORT FREIGHT', cx, TRAIN.y + 5);
+        }
+      }
+    }
+    ctx.fillStyle = '#fff'; ctx.font = '900 14px sans-serif'; ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 5;
+    ctx.fillText(ts.phase === 'passing' ? 'FREIGHT TRAIN PASSING' : ts.phase === 'warning' ? 'TRAIN COMING - WAIT OR TIME IT' : 'DOCK CROSSING', TRAIN.x, TRAIN.y - 128);
+    ctx.shadowBlur = 0;
+    ctx.restore();
+  }
+  /* spike strips, clearly marked with orange cones */
+  for (const sp of G.spikes) {
+    ctx.save();
+    ctx.fillStyle = '#2b2d42'; ctx.fillRect(sp.x, sp.y, sp.w, sp.h);
+    ctx.fillStyle = '#d5d8dc';
+    const horiz = sp.w > sp.h;
+    for (let sPos = 6; sPos < (horiz ? sp.w : sp.h); sPos += 16) {
+      const sx = horiz ? sp.x + sPos : sp.x + sp.w / 2;
+      const sy = horiz ? sp.y + sp.h / 2 : sp.y + sPos;
+      ctx.beginPath(); ctx.moveTo(sx, sy - 7); ctx.lineTo(sx - 5, sy + 6); ctx.lineTo(sx + 5, sy + 6); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = '#ff7b54';
+    const coneAt = (cx, cy) => { ctx.beginPath(); ctx.moveTo(cx, cy - 14); ctx.lineTo(cx - 10, cy + 10); ctx.lineTo(cx + 10, cy + 10); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(cx - 6, cy, 12, 4); ctx.fillStyle = '#ff7b54'; };
+    if (horiz) { coneAt(sp.x - 18, sp.y + sp.h / 2); coneAt(sp.x + sp.w + 18, sp.y + sp.h / 2); }
+    else { coneAt(sp.x + sp.w / 2, sp.y - 18); coneAt(sp.x + sp.w / 2, sp.y + sp.h + 18); }
+    ctx.fillStyle = '#fff'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 5;
+    ctx.fillText('SPIKES', sp.x + sp.w / 2, sp.y - 22);
+    ctx.shadowBlur = 0;
     ctx.restore();
   }
   /* skid marks */
@@ -1793,7 +2411,7 @@ function drawWorld() {
       ctx.restore();
     }
   }
-  for (const cop of G.police) drawCarShape(ctx, cop.x, cop.y, cop.angle, '#f4f1de', { police: true });
+  for (const cop of G.police) drawCarShape(ctx, cop.x, cop.y, cop.angle, cop.unmarked ? '#2b2d42' : '#f4f1de', cop.unmarked ? { unmarked: true } : { police: true });
   if (G.rival.car) {
     drawCarShape(ctx, G.rival.car.x, G.rival.car.y, G.rival.car.angle, RIVAL.color, {});
     ctx.fillStyle = '#fff'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center';
@@ -1811,6 +2429,16 @@ function drawWorld() {
     ctx.fillStyle = '#fff'; ctx.font = '900 30px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('FLAG', cp.x, cp.y + 10);
   }
+  if (G.ghostPlay) {
+    ctx.save(); ctx.globalAlpha = 0.45;
+    drawCarShape(ctx, G.ghostPlay.x, G.ghostPlay.y, G.ghostPlay.angle, '#b8f4de', {});
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#b8f4de'; ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 5;
+    ctx.fillText('GHOST BEST ' + (save.ghost ? save.ghost.seconds + 's' : ''), G.ghostPlay.x, G.ghostPlay.y - 34);
+    ctx.shadowBlur = 0;
+    ctx.restore();
+  }
   if (G.player) {
     if (G.air.z > 0) {
       ctx.save();
@@ -1819,10 +2447,10 @@ function drawWorld() {
       ctx.translate(G.player.x, G.player.y - G.air.z * 0.55);
       const sc = 1 + G.air.z / 260;
       ctx.scale(sc, sc);
-      drawCarShape(ctx, 0, 0, G.player.angle, currentPaint(), { taxi: save.currentCar === 'cab' && !G.swappedCar });
+      drawCarShape(ctx, 0, 0, G.player.angle, currentPaint(), { taxi: save.currentCar === 'cab' && !G.swappedCar, underglow: currentUnderglow(), plate: G.swappedCar ? null : save.custom.plate });
       ctx.restore();
     } else {
-      drawCarShape(ctx, G.player.x, G.player.y, G.player.angle, currentPaint(), { taxi: save.currentCar === 'cab' && !G.swappedCar });
+      drawCarShape(ctx, G.player.x, G.player.y, G.player.angle, currentPaint(), { taxi: save.currentCar === 'cab' && !G.swappedCar, underglow: currentUnderglow(), plate: G.swappedCar ? null : save.custom.plate });
     }
     if (G.job) drawNavArrow();
   }
@@ -1864,6 +2492,20 @@ function drawWorld() {
   if (dusk > 0.05) {
     ctx.fillStyle = 'rgba(24,20,70,' + (dusk * 0.26) + ')';
     ctx.fillRect(0, 0, viewW, viewH);
+  }
+  if (G.weather.raining) {
+    ctx.fillStyle = 'rgba(30,60,110,0.20)';
+    ctx.fillRect(0, 0, viewW, viewH);
+    ctx.strokeStyle = 'rgba(190,225,255,0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    const drops = save.settings.reducedMotion ? 40 : 110;
+    for (let i = 0; i < drops; i++) {
+      const rx = ((i * 173 + G.time * 420) % (viewW + 80)) - 40;
+      const ry = ((i * 271 + G.time * 780) % (viewH + 60)) - 30;
+      ctx.moveTo(rx, ry); ctx.lineTo(rx - 7, ry + 24);
+    }
+    ctx.stroke();
   }
   /* warm vignette */
   const vg = ctx.createRadialGradient(viewW / 2, viewH / 2, Math.min(viewW, viewH) * 0.42, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.75);
@@ -1994,6 +2636,10 @@ function drawMinimap() {
   }
   for (const cop of G.police) dot(cop.x, cop.y, Math.floor(G.time * 6) % 2 ? '#ff5964' : '#4cc9f0', 5);
   for (const ramp of RAMPS) dot(ramp.x, ramp.y, '#ffffff', 3);
+  dot(1650, BRIDGE.y, bridgeStateAt(G.playClock).phase === 'open' ? '#ff5964' : '#4cc9f0', 5);
+  dot(TRAIN.x, TRAIN.y, trainStateAt(G.playClock).phase === 'clear' ? '#e9c46a' : '#ff5964', 5);
+  for (const sp of G.spikes) dot(sp.x + sp.w / 2, sp.y + sp.h / 2, '#ff7b54', 5);
+  if (districtLevel(save.districtRespect.market || 0) >= 1) dot(1200, 1200, '#ffd166', 5);
   if (G.rival.car) dot(G.rival.car.x, G.rival.car.y, '#c77dff', 6);
   if (G.rival.state === 'racing' && G.rival.checkpoint) dot(G.rival.checkpoint.x, G.rival.checkpoint.y, '#e0aaff', 7);
   if (G.policeSearch.searching && G.policeSearch.lastSeen) dot(G.policeSearch.lastSeen.x, G.policeSearch.lastSeen.y, '#4cc9f0', 6);
@@ -2054,7 +2700,9 @@ function showTitle() {
     (loginAmt ? '<p class="tagline" style="color:#8be9c9">Daily cash +' + money(loginAmt) + ' banked.</p>' : '') +
     '<button class="bigbtn" id="m-play">PLAY</button>' +
     '<button class="bigbtn alt" id="m-daily">DAILY JOB' + (ds.doneToday ? ' (done today)' : ' - ' + money(ds.reward)) + '</button>' +
-    '<div class="rowbtns"><button class="bigbtn ghost" id="m-garage">Garage</button>' +
+    '<div class="rowbtns"><button class="bigbtn ghost" id="m-challenges">Challenges</button>' +
+    '<button class="bigbtn ghost" id="m-crew">Crew ' + save.crew.length + '/3</button>' +
+    '<button class="bigbtn ghost" id="m-garage">Garage</button>' +
     '<button class="bigbtn ghost" id="m-stats">Stats</button>' +
     '<button class="bigbtn ghost" id="m-help">How to play</button>' +
     '<button class="bigbtn ghost" id="m-settings">Settings</button></div>' +
@@ -2062,6 +2710,8 @@ function showTitle() {
     '</div></div>';
   $('m-play').onclick = () => { AudioSys.init(); AudioSys.click(); startPlaying(); };
   $('m-daily').onclick = () => { AudioSys.init(); AudioSys.click(); showDaily(); };
+  $('m-challenges').onclick = () => { AudioSys.click(); showChallenges('title'); };
+  $('m-crew').onclick = () => { AudioSys.click(); showCrew('title'); };
   $('m-garage').onclick = () => { AudioSys.init(); AudioSys.click(); showGarage('title'); };
   $('m-stats').onclick = () => { AudioSys.click(); showStats('title'); };
   $('m-help').onclick = () => { AudioSys.click(); showHelp('title'); };
@@ -2101,6 +2751,7 @@ function showOffers() {
     (G.event.current ? ' ' + G.event.current.name + ' is live: ' + G.event.current.desc + '.' : '') + '</p>' +
     '<div class="cards">' + cards + '</div>' +
     '<div class="rowbtns"><button class="bigbtn ghost" id="o-free">Just cruise</button>' +
+    '<button class="bigbtn ghost" id="o-challenges">Challenges</button>' +
     '<button class="bigbtn ghost" id="o-garage">Garage</button></div>' +
     '</div></div>';
   root.querySelectorAll('.card').forEach(el => {
@@ -2108,6 +2759,91 @@ function showOffers() {
   });
   $('o-free').onclick = () => { AudioSys.click(); hideScreen(); G.screen = 'playing'; };
   $('o-garage').onclick = () => { AudioSys.click(); showGarage('offers'); };
+  $('o-challenges').onclick = () => { AudioSys.click(); showChallenges('playing'); };
+}
+
+function showChallenges(backTo) {
+  G.screen = 'challenges';
+  const cards = save.challenges.board.map(id => {
+    const c = challengeById(id);
+    const prog = challengeProgress(id);
+    const done = prog >= c.target;
+    const pct = Math.round(prog / c.target * 100);
+    return '<div class="carcard' + (done ? ' sel' : '') + '"><h3>' + c.name + '</h3>' +
+      '<div class="stat"><span>' + c.desc + '</span></div>' +
+      '<div class="stat"><span>Progress</span><b>' + Math.min(prog, c.target).toLocaleString('en-US') + ' / ' + c.target.toLocaleString('en-US') + '</b></div>' +
+      '<div class="statbar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="stat"><span>Reward</span><b>' + money(c.cash) + ' banked + ' + c.respect + ' respect</b></div>' +
+      '<button class="buybtn' + (done ? ' owned' : '') + '" data-claim="' + c.id + '" ' + (done ? '' : 'disabled') + '>' + (done ? 'CLAIM REWARD' : 'IN PROGRESS') + '</button></div>';
+  }).join('');
+  root.innerHTML =
+    '<div class="screen"><div class="panel wide">' +
+    '<h2>Challenge board</h2>' +
+    '<p class="tagline">Six live challenges. Claim a finished card and a fresh one takes its place. Claimed so far: <b style="color:#ffd166">' + (save.challenges.completed || 0) + '</b></p>' +
+    '<div class="chalgrid">' + cards + '</div>' +
+    '<button class="bigbtn" id="ch-back">BACK</button>' +
+    '</div></div>';
+  root.querySelectorAll('[data-claim]').forEach(el => el.onclick = () => {
+    if (claimChallenge(el.dataset.claim)) { AudioSys.cash(); toast('Challenge claimed. New card on the board.'); }
+    showChallenges(backTo);
+  });
+  $('ch-back').onclick = () => {
+    AudioSys.click();
+    if (backTo === 'title') showTitle();
+    else { hideScreen(); G.screen = 'playing'; showHud(true); }
+  };
+}
+function showCrew(backTo) {
+  G.screen = 'crew';
+  const bonuses = crewBonuses(save.crew);
+  const cards = CREW.map(m => {
+    const hired = save.crew.includes(m.id);
+    const extra = m.id === 'mechanic'
+      ? (hired ? (save.crewFreeResprayDate === dateKey(new Date()) ? 'Free respray used today.' : 'Free respray ready today.') : '')
+      : '';
+    return '<div class="carcard' + (hired ? ' sel' : '') + '"><h3>' + m.name + '</h3>' +
+      '<div class="stat"><span><b style="color:#ffd166">' + m.role.toUpperCase() + '</b></span></div>' +
+      '<div class="stat"><span>' + m.desc + '</span></div>' +
+      (extra ? '<div class="stat"><span>' + extra + '</span></div>' : '') +
+      (hired
+        ? '<button class="buybtn owned" disabled>ON YOUR CREW</button>'
+        : '<button class="buybtn" data-hire="' + m.id + '" ' + (save.cash < m.price ? 'disabled' : '') + '>HIRE ' + money(m.price) + '</button>') +
+      '</div>';
+  }).join('');
+  root.innerHTML =
+    '<div class="screen"><div class="panel wide">' +
+    '<h2>Your crew</h2>' +
+    '<p class="tagline">Banked <b style="color:#8be9c9">' + money(save.cash) + '</b> &middot; Crew ' + save.crew.length + '/3. Bonuses stack: heat gains x' + bonuses.heatGainMult + ', job pay x' + bonuses.jobPayMult + (bonuses.freeRespray ? ', daily free respray' : '') + '.</p>' +
+    '<div class="crewgrid">' + cards + '</div>' +
+    '<button class="bigbtn" id="cr-back">BACK</button>' +
+    '</div></div>';
+  root.querySelectorAll('[data-hire]').forEach(el => el.onclick = () => {
+    if (hireCrew(el.dataset.hire)) { AudioSys.cash(); toast('Crew hired. Bonus active right away.'); }
+    showCrew(backTo);
+  });
+  $('cr-back').onclick = () => {
+    AudioSys.click();
+    if (backTo === 'title') showTitle();
+    else { hideScreen(); G.screen = 'playing'; showHud(true); }
+  };
+}
+function showPhoto() {
+  if (G.screen !== 'playing' || !G.player) return;
+  G.screen = 'photo';
+  showHud(false);
+  hidePrompt();
+  const dist = DISTRICTS.find(d => d.id === districtAt(G.player.x, G.player.y));
+  const car = CARS.find(c => c.id === save.currentCar) || CARS[0];
+  $('photocap').textContent = dist.name + ' - ' + (G.swappedCar ? 'Street car' : car.name) + ' - plate ' + save.custom.plate + ' - ' + dateKey(new Date());
+  $('photoframe').classList.remove('hidden');
+  $('photoexit').classList.remove('hidden');
+  AudioSys.click();
+}
+function exitPhoto() {
+  $('photoframe').classList.add('hidden');
+  $('photoexit').classList.add('hidden');
+  G.screen = 'playing';
+  showHud(true);
 }
 function showDaily() {
   const ds = dailyState();
@@ -2189,6 +2925,24 @@ function showGarage(backTo) {
     '<div class="upgrid">' + upCards + '</div>' +
     '<h2 style="font-size:20px">Paint (' + money(CONFIG.paintPrice) + ' per new colour)</h2>' +
     '<div class="paints">' + swatches + '</div>' +
+    '<h2 style="font-size:20px;margin-top:12px">Customise</h2>' +
+    '<p class="helptext" style="font-size:13px;text-align:center">Underglow (cosmetic, owned for every car)</p>' +
+    '<div class="paints">' + UNDERGLOWS.map(u => {
+      const owned = save.custom.ownedUnderglow.includes(u.id);
+      const selGlow = save.custom.underglow === u.id;
+      return '<button class="swatch' + (selGlow ? ' sel' : '') + '" data-glow="' + u.id + '" title="' + u.name + (owned ? '' : ' ' + money(u.price)) + '" style="background:' + (u.color || '#2b2d42') + '"></button>';
+    }).join('') + '</div>' +
+    '<p class="helptext" style="font-size:13px;text-align:center" id="glow-name">' + (UNDERGLOWS.find(u => u.id === save.custom.underglow) || UNDERGLOWS[0]).name + '</p>' +
+    '<p class="helptext" style="font-size:13px;text-align:center">Horn (press H while driving)</p>' +
+    '<div class="rowbtns">' + HORNS.map(h => {
+      const owned = save.custom.ownedHorns.includes(h.id);
+      const selHorn = save.custom.horn === h.id;
+      return '<button class="bigbtn ghost" data-horn="' + h.id + '">' + h.name + (selHorn ? ' (on)' : owned ? '' : ' ' + money(h.price)) + '</button>';
+    }).join('') + '</div>' +
+    '<p class="helptext" style="font-size:13px;text-align:center;margin-top:10px">License plate, up to 8 characters, change costs ' + money(PLATE_PRICE) + '</p>' +
+    '<div><input class="plateinput" id="plate-input" maxlength="8" value="' + save.custom.plate + '"></div>' +
+    '<div class="rowbtns"><button class="bigbtn ghost" id="plate-set">Set plate ' + money(PLATE_PRICE) + '</button></div>' +
+    '<p class="helptext" style="font-size:13px;text-align:center" id="plate-msg"></p>' +
     '<h2 style="font-size:20px;margin-top:12px">Golden palms ' + save.collectibles.length + '/10</h2>' +
     '<div class="palmgrid">' + palmIcons + '</div>' +
     '<p class="helptext" style="font-size:13px;text-align:center">Ten golden palms hide around Palmport. Each pays $250 unbanked, the last adds a $2,500 completion bonus.</p>' +
@@ -2233,6 +2987,37 @@ function showGarage(backTo) {
     save.paints[sel] = p;
     persist(); AudioSys.click(); showGarage(backTo);
   });
+  root.querySelectorAll('[data-glow]').forEach(el => el.onclick = () => {
+    const u = UNDERGLOWS.find(x => x.id === el.dataset.glow);
+    if (!u) return;
+    if (!save.custom.ownedUnderglow.includes(u.id)) {
+      if (save.cash < u.price) { toast(u.name + ' underglow costs ' + money(u.price) + '.'); return; }
+      save.cash -= u.price;
+      save.custom.ownedUnderglow.push(u.id);
+    }
+    save.custom.underglow = u.id;
+    persist(); AudioSys.click(); showGarage(backTo);
+  });
+  root.querySelectorAll('[data-horn]').forEach(el => el.onclick = () => {
+    const h = HORNS.find(x => x.id === el.dataset.horn);
+    if (!h) return;
+    if (!save.custom.ownedHorns.includes(h.id)) {
+      if (save.cash < h.price) { toast(h.name + ' horn costs ' + money(h.price) + '.'); return; }
+      save.cash -= h.price;
+      save.custom.ownedHorns.push(h.id);
+    }
+    save.custom.horn = h.id;
+    persist(); AudioSys.init(); AudioSys.horn(h.id); showGarage(backTo);
+  });
+  $('plate-set').onclick = () => {
+    const check = cleanPlate($('plate-input').value);
+    if (!check.ok) { $('plate-msg').textContent = check.reason; return; }
+    if (check.plate === save.custom.plate) { $('plate-msg').textContent = 'That is already your plate.'; return; }
+    if (save.cash < PLATE_PRICE) { $('plate-msg').textContent = 'Plate change costs ' + money(PLATE_PRICE) + '. Not enough banked cash.'; return; }
+    save.cash -= PLATE_PRICE;
+    save.custom.plate = check.plate;
+    persist(); AudioSys.cash(); showGarage(backTo);
+  };
   const drawShowcase = () => {
     const sc = $('showcase-canvas');
     if (!sc) return;
@@ -2245,7 +3030,7 @@ function showGarage(backTo) {
     g.save();
     g.translate(230, 92);
     g.scale(3.0 * G.showcase.flip, 3.0);
-    drawCarShape(g, 0, 0, G.showcase.angle, curPaint, { taxi: sel === 'cab' });
+    drawCarShape(g, 0, 0, G.showcase.angle, curPaint, { taxi: sel === 'cab', underglow: (UNDERGLOWS.find(u => u.id === save.custom.underglow) || {}).color, plate: save.custom.plate });
     g.restore();
     const shine = g.createLinearGradient(60, 0, 400, 0);
     shine.addColorStop(0, 'rgba(255,255,255,0)');
@@ -2288,7 +3073,18 @@ function showStats(backTo) {
     box((st.rivalWins || 0) + ' - ' + (st.rivalLosses || 0), 'RIVAL WINS - LOSSES') +
     box(money(st.totalBanked), 'TOTAL BANKED') +
     box(st.nearMisses, 'NEAR MISSES') +
+    box((save.challenges.completed || 0), 'CHALLENGES CLAIMED') +
+    box(save.crew.length + '/3', 'CREW HIRED') +
+    box(save.ghost ? save.ghost.seconds + 's' : 'none', 'GHOST BEST HOT RUN') +
     '</div>' +
+    '<h2 style="font-size:20px">District respect</h2>' +
+    DISTRICTS.map(d => {
+      const pts = save.districtRespect[d.id] || 0;
+      const lvl = districtLevel(pts);
+      const next = DISTRICT_LEVELS[lvl];
+      return '<div class="ach' + (lvl >= 1 ? ' got' : '') + '"><b>' + d.name + ' Lv' + lvl + '</b> - ' + pts + ' respect' +
+        (next ? ', next level at ' + next : ', max level') + '. ' + d.perk + (lvl >= 1 ? ' (active)' : '') + '</div>';
+    }).join('') +
     '<h2 style="font-size:20px">Golden palms</h2>' +
     '<div class="palmgrid">' + palmIcons + '</div>' + hints +
     '<button class="bigbtn" id="st-back">BACK</button>' +
@@ -2312,6 +3108,7 @@ function showSettings(backTo) {
     '<div class="setrow"><span>Steering assist</span><button class="toggle' + (s.steeringAssist ? ' on' : '') + '" id="s-assist">' + (s.steeringAssist ? 'ON' : 'OFF') + '</button></div>' +
     '<div class="setrow"><span>Touch steering</span><button class="toggle' + (s.touchScheme === 'drag' ? ' on' : '') + '" id="s-touch">' + (s.touchScheme === 'drag' ? 'DRAG' : 'BUTTONS') + '</button></div>' +
     '<div class="setrow"><span>Mouse hold to steer</span><button class="toggle' + (s.pointerSteer ? ' on' : '') + '" id="s-pointer">' + (s.pointerSteer ? 'ON' : 'OFF') + '</button></div>' +
+    '<div class="setrow"><span>Ghost best Hot Run</span><button class="toggle' + (s.ghost ? ' on' : '') + '" id="s-ghost">' + (s.ghost ? 'ON' : 'OFF') + '</button></div>' +
     '<button class="bigbtn" id="s-back">BACK</button>' +
     '</div></div>';
   $('s-music').oninput = e => { s.music = e.target.value / 100; AudioSys.init(); AudioSys.applyVolumes(); persist(); };
@@ -2320,6 +3117,7 @@ function showSettings(backTo) {
   $('s-assist').onclick = () => { s.steeringAssist = !s.steeringAssist; persist(); showSettings(backTo); };
   $('s-touch').onclick = () => { s.touchScheme = s.touchScheme === 'drag' ? 'buttons' : 'drag'; persist(); showSettings(backTo); };
   $('s-pointer').onclick = () => { s.pointerSteer = !s.pointerSteer; persist(); showSettings(backTo); };
+  $('s-ghost').onclick = () => { s.ghost = !s.ghost; if (!s.ghost) G.ghostPlay = null; persist(); showSettings(backTo); };
   $('s-back').onclick = () => {
     AudioSys.click();
     if (backTo === 'title') showTitle();
@@ -2342,7 +3140,14 @@ function showHelp(backTo) {
     '<p><b>City events:</b> Golden Hour Rush doubles fare pay, Police Shift Change cools heat 3 times faster, Market Festival boosts delivery pay. Watch the banner.</p>' +
     '<p><b>Rival:</b> Vex Marlowe challenges you to checkpoint races for cash and respect. She gets faster every time you beat her. Press R to accept.</p>' +
     '<p><b>Secrets:</b> the market alley and dock lane are shortcuts. Ten golden palms hide around the city, $250 each and $2,500 for the full set.</p>' +
-    '<p><b>Keys:</b> WASD or arrows drive, Space drift, Shift nitro, E interact, R accept rival race, G map, M mute, P pause. Touch buttons appear on phones.</p>' +
+    '<p><b>Challenges and crew:</b> six challenge cards pay banked cash and respect, claim them from the board. Hire Mira, Bruno and Sable for slower heat, a daily free respray and better job pay. Bonuses stack.</p>' +
+    '<p><b>Rain:</b> coastal showers make roads slippery, combo pays 1.5 times and police slow down. Drift more, brake earlier.</p>' +
+    '<p><b>Bridge and train:</b> jump the open harbour drawbridge at speed for a stunt bonus. Wait politely at the dock crossing for a patience bonus, or time the rails for more. Both are cartoon safe.</p>' +
+    '<p><b>Districts:</b> jobs earn respect where you drop off. Level 1 perks: beach heat cools faster, market alley highlighted, docks delivery bonus, hill nitro refill, avenues fare bonus.</p>' +
+    '<p><b>Ghost and photo:</b> your best Hot Run is recorded as a ghost car to race next time, toggle it in Settings. Press F for a framed photo moment, then screenshot it yourself.</p>' +
+    '<p><b>Police variety:</b> from 3 stars an unmarked interceptor joins, plain dark car, lights only. From 4 stars watch for marked spike strips, they cap your speed briefly.</p>' +
+    '<p><b>Customise:</b> underglow, horn sounds and your own license plate in the garage. Press H to honk.</p>' +
+    '<p><b>Keys:</b> WASD or arrows drive, Space drift, Shift nitro, E interact, R accept rival race, H horn, F photo, C challenges, G map, M mute, P pause. Touch buttons appear on phones.</p>' +
     '</div>' +
     '<button class="bigbtn" id="h-back">BACK</button>' +
     '</div></div>';
@@ -2359,7 +3164,10 @@ function showPause() {
     '<button class="bigbtn ghost" id="p-garage">Garage</button>' +
     '<button class="bigbtn ghost" id="p-settings">Settings</button>' +
     '<button class="bigbtn ghost" id="p-help">Help</button>' +
-    '<button class="bigbtn ghost" id="p-stats">Stats</button></div>' +
+    '<button class="bigbtn ghost" id="p-stats">Stats</button>' +
+    '<button class="bigbtn ghost" id="p-challenges">Challenges</button>' +
+    '<button class="bigbtn ghost" id="p-crew">Crew</button>' +
+    '<button class="bigbtn ghost" id="p-photo">Photo moment</button></div>' +
     '<button class="bigbtn ghost" id="p-quit">Quit to menu</button>' +
     '</div></div>';
   $('p-resume').onclick = () => { AudioSys.click(); hideScreen(); G.screen = 'playing'; };
@@ -2368,6 +3176,9 @@ function showPause() {
   $('p-settings').onclick = () => { AudioSys.click(); showSettings('playing'); };
   $('p-help').onclick = () => { AudioSys.click(); showHelp('playing'); };
   $('p-stats').onclick = () => { AudioSys.click(); showStats('playing'); };
+  $('p-challenges').onclick = () => { AudioSys.click(); showChallenges('playing'); };
+  $('p-crew').onclick = () => { AudioSys.click(); showCrew('playing'); };
+  $('p-photo').onclick = () => { hideScreen(); G.screen = 'playing'; showHud(true); showPhoto(); };
   $('p-quit').onclick = () => { AudioSys.click(); AudioSys.silence(); persist(); showTitle(); };
 }
 function showBusted(lost, fine) {
@@ -2433,6 +3244,23 @@ function toggleBigMap(force) {
     label(CONFIG.market.x, CONFIG.market.y, 'MARKET', '#ffd166');
     label(150, 150, 'LIGHTHOUSE', '#ffffff');
     label(2050, 2050, 'DOCKS', '#4cc9f0');
+    const dlabel = (x, y, id, name) => {
+      const lvl = districtLevel(save.districtRespect[id] || 0);
+      g.fillStyle = 'rgba(16,24,48,0.82)';
+      const text = name + ' Lv' + lvl + ' (' + (save.districtRespect[id] || 0) + ')';
+      g.font = '900 15px sans-serif';
+      const w = g.measureText(text).width + 18;
+      g.beginPath(); g.roundRect(x * k - w / 2, y * k - 16, w, 30, 9); g.fill();
+      g.fillStyle = lvl >= 1 ? '#ffd166' : '#dbe7ff'; g.textAlign = 'center';
+      g.fillText(text, x * k, y * k + 4);
+    };
+    dlabel(300, 1350, 'beach', 'SUNSHORE BEACH');
+    dlabel(1200, 840, 'market', 'OLD MARKET');
+    dlabel(1980, 2280, 'docks', 'BLUEWATER DOCKS');
+    dlabel(1980, 420, 'hill', 'HILL SUBURB');
+    dlabel(750, 1980, 'avenues', 'PALM AVENUES');
+    label(1650, BRIDGE.y, 'DRAWBRIDGE', '#4cc9f0');
+    label(TRAIN.x, TRAIN.y, 'TRAIN CROSSING', '#e9c46a');
     if (G.job) {
       const t = G.job.phase === 'pickup' ? G.job.pickup : G.job.drop;
       label(t.x, t.y, G.job.phase === 'pickup' ? 'PICKUP' : 'DROP OFF', '#ffd166');
@@ -2447,6 +3275,8 @@ function toggleBigMap(force) {
 }
 $('bigmap').addEventListener('click', () => toggleBigMap(false));
 $('btn-map').onclick = () => toggleBigMap();
+$('btn-photo').onclick = () => showPhoto();
+$('photoexit').onclick = () => exitPhoto();
 $('btn-pause').onclick = () => showPause();
 $('btn-mute').onclick = () => {
   AudioSys.init();
@@ -2465,11 +3295,15 @@ window.addEventListener('keydown', e => {
   if (key === 'g' || key === 'tab') { e.preventDefault(); toggleBigMap(); }
   if (key === 'm') $('btn-mute').onclick();
   if (key === 'p' || key === 'escape') {
-    if (G.screen === 'playing') showPause();
+    if (G.screen === 'photo') exitPhoto();
+    else if (G.screen === 'playing') showPause();
     else if (G.screen === 'paused') { hideScreen(); G.screen = 'playing'; }
   }
   if (key === 'j' && G.screen === 'playing' && !G.job) showOffers();
   if (key === 'r' && G.screen === 'playing') acceptRivalRace();
+  if (key === 'h' && G.screen === 'playing') { AudioSys.init(); AudioSys.horn(save.custom.horn); }
+  if (key === 'f' && G.screen === 'playing') showPhoto();
+  if (key === 'c' && G.screen === 'playing') showChallenges('playing');
 });
 window.addEventListener('keyup', e => { G.keys[e.key.toLowerCase()] = false; });
 canvas.addEventListener('pointerdown', e => {
@@ -2505,6 +3339,7 @@ function step(dt) {
   if (G.radioTimer > 0) { G.radioTimer -= dt; if (G.radioTimer <= 0) $('radio').style.opacity = '0'; }
   if (G.screen === 'playing' && G.player) {
     G.trafficHitCd -= dt; G.buildingHitCd -= dt; G.nearMissCd -= dt;
+    G.playClock += dt;
     const drive = updatePlayer(dt);
     updateTraffic(dt);
     const nearestCop = updateHeat(dt, drive);
@@ -2517,6 +3352,10 @@ function step(dt) {
       updateEvents(dt);
       updateRival(dt);
       updateCollectibles();
+      updateWeather(dt);
+      updateBridgeTrain(dt);
+      updateGhost(dt);
+      updateSpikes(dt);
     }
     if (G.tutorialStep === 1 && speedOf(G.player) > 120) {
       G.tutorialStep = 2;
@@ -2656,6 +3495,69 @@ function runAutotest() {
     hideScreen(); G.screen = 'playing'; showHud(true);
     const migrated = validateSave(JSON.parse('{"version":1,"cash":4321,"ownedCars":["buggy","cab"],"currentCar":"cab","stats":{"jobsDone":7,"busts":2}}'));
     check('v1 save migrates with defaults', migrated.cash === 4321 && migrated.stats.jobsDone === 7 && migrated.collectibles.length === 0 && migrated.respect === 0 && migrated.stats.bestCombo === 0, '');
+    /* Enhancement round 2 checks */
+    G.heat = 0; G.stars = 0; G.police = []; G.spikes = [];
+    save.challenges.progress.jobs12 = 0;
+    if (!save.challenges.board.includes('jobs12')) save.challenges.board[0] = 'jobs12';
+    addChallengeProgress('jobs12', 12);
+    check('challenge progress fills', challengeProgress('jobs12') === 12, 'progress ' + challengeProgress('jobs12'));
+    const cashBeforeClaim = save.cash;
+    const claimed = claimChallenge('jobs12');
+    check('challenge claim pays and refills board', claimed && save.cash === cashBeforeClaim + 750 && save.challenges.board.length === 6 && !save.challenges.board.includes('jobs12'),
+      'cash ' + save.cash + ' board ' + save.challenges.board.join(','));
+    showChallenges('playing');
+    check('challenge board renders', root.innerHTML.includes('Challenge board') && root.innerHTML.includes('CLAIM') || root.innerHTML.includes('IN PROGRESS'), '');
+    hideScreen(); G.screen = 'playing'; showHud(true);
+    const rainSecs = startRain(70);
+    check('rain trigger starts shower', G.weather.raining && rainSecs === 70 && weatherModifiers(true).comboPay === 1.5, 'rain ' + G.weather.timer);
+    sim(0.5, { w: true });
+    check('rain pill shows while raining', !$('weatherpill').classList.contains('hidden'), $('weatherpill').textContent);
+    endRain();
+    check('rain ends cleanly', !G.weather.raining, '');
+    save.cash = 9000;
+    const hired = hireCrew('lookout');
+    check('crew hire works and bonus applies', hired && save.crew.includes('lookout') && crewBonuses(save.crew).heatGainMult === 0.8, 'crew ' + save.crew.join(','));
+    showCrew('playing');
+    check('crew screen renders', root.innerHTML.includes('Mira Solace') && root.innerHTML.includes('ON YOUR CREW'), '');
+    hideScreen(); G.screen = 'playing'; showHud(true);
+    const beachBefore = save.districtRespect.beach || 0;
+    gainDistrictRespect(200, 1200, 10);
+    check('district respect gain', (save.districtRespect.beach || 0) === beachBefore + 10 && districtAt(200, 1200) === 'beach',
+      'beach ' + save.districtRespect.beach);
+    save.settings.ghost = true;
+    save.ghost = { points: [[150, 1500, -1.57], [150, 1400, -1.57], [150, 1300, -1.57], [150, 1200, -1.57]], seconds: 18.5 };
+    const hotOffer = { type: 'hot', pickup: { x: 150, y: 1500 }, drop: { x: 150, y: 450 }, distance: 1050, timer: 21 };
+    G.player.x = 150; G.player.y = 1500; G.player.vx = 0; G.player.vy = 0;
+    startJob(hotOffer, false);
+    sim(0.6, { w: true });
+    check('ghost playback and recording run', !!G.ghostPlay && G.ghostRecord && G.ghostRecord.points.length >= 2,
+      'ghost ' + JSON.stringify(G.ghostPlay) + ' recorded ' + (G.ghostRecord ? G.ghostRecord.points.length : 0));
+    save.settings.ghost = false;
+    sim(0.2, { w: true });
+    check('ghost toggle off hides ghost', G.ghostPlay === null, '');
+    save.settings.ghost = true;
+    G.job = null; G.ghostRecord = null; G.ghostPlay = null; G.heat = 0; G.stars = 0; G.police = [];
+    check('plate filter in game', cleanPlate('vex 9').ok && !cleanPlate('BADWORD').ok, save.custom.plate);
+    G.playClock = 34;
+    check('bridge open phase at test clock', bridgeStateAt(G.playClock).phase === 'open', bridgeStateAt(G.playClock).phase);
+    G.player.x = 1650; G.player.y = BRIDGE.y; G.player.angle = 0; G.player.vx = 340; G.player.vy = 0;
+    G.bridge.bonusCd = 0; G.air.z = 0;
+    updateBridgeTrain(1 / 60);
+    check('drawbridge jump launches car', G.air.z > 0, 'z ' + G.air.z);
+    G.air.z = 0; G.air.vz = 0;
+    check('train phase logic in game', trainStateAt(48).phase === 'passing' && trainStateAt(0).phase === 'clear', '');
+    addHeat(400, true);
+    sim(0.3, {});
+    check('unmarked interceptor at high stars', G.stars >= 4 && G.police.some(c => c.unmarked), 'stars ' + G.stars + ' police ' + G.police.length);
+    G.spikes = [{ x: G.player.x - 58, y: G.player.y - 13, w: 116, h: 26 }];
+    G.player.vx = 200; G.player.vy = 0;
+    updateSpikes(1 / 60);
+    check('spike strip slows player', G.spikeSlow > 0 && spikeSpeedCap(400, G.spikeSlow) === 140, 'slow ' + G.spikeSlow);
+    G.heat = 0; G.stars = 0; G.police = []; G.spikes = []; G.spikeSlow = 0;
+    showPhoto();
+    check('photo moment frame shows', G.screen === 'photo' && !$('photoframe').classList.contains('hidden'), $('photocap').textContent);
+    exitPhoto();
+    check('photo moment exits', G.screen === 'playing' && $('photoframe').classList.contains('hidden'), '');
     check('save persisted', !!localStorage.getItem(SAVE_KEY), '');
     const corrupted = validateSave(JSON.parse('{"version":1,"cash":"oops","ownedCars":["nope"]}'));
     check('corrupt save recovers', corrupted.cash === CONFIG.startCash && corrupted.ownedCars[0] === 'buggy', '');
@@ -2678,10 +3580,15 @@ if (new URLSearchParams(location.search).get('autotest') === '1') {
   setTimeout(runAutotest, 350);
 }
 const demoParam = new URLSearchParams(location.search).get('demo');
-if (demoParam === 'garage' || demoParam === 'offers' || demoParam === 'stats') {
+if (['garage', 'offers', 'stats', 'challenges', 'crew', 'rain', 'bridge', 'photo'].includes(demoParam)) {
   setTimeout(() => {
     if (demoParam === 'garage') showGarage('title');
     else if (demoParam === 'stats') showStats('title');
+    else if (demoParam === 'challenges') showChallenges('title');
+    else if (demoParam === 'crew') showCrew('title');
+    else if (demoParam === 'rain') { hideScreen(); G.screen = 'playing'; showHud(true); G.player.x = 1050; G.player.y = 1500; G.player.angle = -Math.PI / 2; startRain(75); addHeat(150, true); G.keys = { w: true }; }
+    else if (demoParam === 'bridge') { hideScreen(); G.screen = 'playing'; showHud(true); G.playClock = 34; G.player.x = 1420; G.player.y = BRIDGE.y; G.player.angle = 0; G.player.vx = 340; G.keys = { w: true }; }
+    else if (demoParam === 'photo') { hideScreen(); G.screen = 'playing'; showHud(true); G.player.x = 150; G.player.y = 1200; showPhoto(); }
     else { startPlaying(); showOffers(); }
   }, 300);
 }
